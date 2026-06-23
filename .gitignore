@@ -1,0 +1,25 @@
+# ============================================================
+# AFRO TRIP EXPRESS — Git Ignore
+# File: .gitignore
+# ============================================================
+
+# ── Secrets — NEVER push these ──
+.env
+.env.local
+.env.production
+
+# ── Editor / OS files ──
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Node (if ever used) ──
+node_modules/
+npm-debug.log*
+
+# ── Build outputs ──
+dist/
+.vercel/

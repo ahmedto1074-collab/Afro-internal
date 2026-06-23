@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Afro Trip Express — Agency System v8</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Syne:wght@400;600;700;800;900&family=DM+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- html2canvas — PNG/JPEG export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- Environment variables (local dev only — injected by env.js) -->
+  <script src="env.js" onerror="console.warn('[ATE] env.js not found — using Settings config')"></script>
+
+  <!-- App config (reads from window.ENV) -->
+  <script src="js/config.js"></script>
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="l-left">
+    <div class="l-logo-wrap">
+      <img id="loginLogoImg" src="" alt="ATE">
+      <div class="l-fallback" style="display:none;">AFRO<br>TRIP</div>
+    </div>
+    <h1>Afro Trip Express</h1>
+    <div class="l-divider"></div>
+    <div class="l-tagline">Internal Agency Management System<br>v4.0 — AFRO FAMILY Complete Platform</div>
+    <div class="l-chips">
+      <span class="l-chip">🔐 Secure Login</span>
+      <span class="l-chip">🏠 Dashboard</span>
+      <span class="l-chip">📄 Quotation Builder</span>
+      <span class="l-chip">📢 Post Generator</span>
+      <span class="l-chip">💬 Quick Replies</span>
+      <span class="l-chip">✈️ Flights</span>
+      <span class="l-chip">🏨 Hotels &amp; Apartments</span>
+      <span class="l-chip">🚖 Taxi + Driver Post</span>
+      <span class="l-chip">🌍 Tours + Ad Posts</span>
+      <span class="l-chip">🛂 Visa Center</span>
+      <span class="l-chip">🏥 Hospital</span>
+      <span class="l-chip">🗣️ Translators</span>
+      <span class="l-chip">📜 Documents</span>
+      <span class="l-chip">🏢 Companies</span>
+      <span class="l-chip">🤝 Partner Agents</span>
+      <span class="l-chip">⭐ VIP Packages</span>
+      <span class="l-chip">📊 Analytics</span>
+      <span class="l-chip">🪪 Staff ID Cards</span>
+      <span class="l-chip">☁️ Firebase Backup</span>
+      <span class="l-chip">🔄 8-Stage Workflow</span>
+      <span class="l-chip">📄 Daily Report PDF</span>
+      <span class="l-chip">📊 CSV Export</span>
+      <span class="l-chip">🔢 ATE Ref Codes</span>
+    </div>
+  </div>
+  <div class="l-right">
+    <div class="l-form">
+      <h2>Agent Login</h2>
+      <div class="l-sub">Authorized staff access only · Internal system</div>
+      <div class="lf">
+        <label>Username</label>
+        <input type="text" id="lU" placeholder="Enter username" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="lf">
+        <label>Password</label>
+        <input type="password" id="lP" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="l-submit" onclick="doLogin()">🔐 Login to System</button>
+      <div class="l-err" id="lErr">❌ Invalid username or password</div>
+      <div class="l-hints">
+        <p>Default Accounts</p>
+        <div class="l-hchips">
+          <span class="l-hchip">ahmedkader / ahmed12</span>
+          <span class="l-hchip">MOHAMEDNUUR / SAMIR1</span>
+          <span class="l-hchip">UBAH / UBAH123</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MAIN APP
+═══════════════════════════════════ -->
+<div id="app">
+  <div class="topbar">
+    <div class="tb-brand">
+      <img id="tbLogoImg" src="" alt="ATE" style="height:38px;border-radius:8px;object-fit:contain;">
+      <div class="tb-brand-txt">
+        <h1>AFRO TRIP EXPRESS</h1>
+        <span>Agency System · v4.0 Complete</span>
+      </div>
+    </div>
+    <div class="tb-search">
+      <span style="color:rgba(255,255,255,.3);">🔍</span>
+      <input type="text" placeholder="Search orders, clients, references..." oninput="globalSearch(this.value)">
+    </div>
+    <div class="tb-right">
+      <!-- Firebase Sync Indicator -->
+      <div class="sync-badge" onclick="fbSyncNow()" title="Click to sync now">
+        <span class="sync-dot offline" id="fbSyncDot"></span>
+        <span id="fbSyncLabel">Offline</span>
+      </div>
+      <div class="tb-agent">
+        <div class="tb-av" id="tbAv">A</div>
+        <div>
+          <div class="tb-nm" id="tbNm">Agent</div>
+          <div class="tb-rl" id="tbRl">Staff</div>
+        </div>
+      </div>
+      <button class="tb-logout" onclick="doLogout()">⬅ Logout</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-sect">Main</div>
+      <div class="ni active" onclick="go('dashboard')"><span class="ico">🏠</span> Dashboard</div>
+      <div class="ni" onclick="go('orders')"><span class="ico">📋</span> Orders <span class="nb" id="pendBadge">0</span></div>
+      <div class="ni" onclick="go('quotation')"><span class="ico">📄</span> New Quotation</div>
+      <div class="ni" onclick="go('postgen')"><span class="ico">📢</span> Post Generator</div>
+      <div class="ni" onclick="go('quickreply')"><span class="ico">💬</span> Quick Replies</div>
+      <div class="sb-sect">Travel Services</div>
+      <div class="ni" onclick="go('flights')"><span class="ico">✈️</span> Flights</div>
+      <div class="ni" onclick="go('hotels')"><span class="ico">🏨</span> Hotels &amp; Apartments</div>
+      <div class="ni" onclick="go('taxi')"><span class="ico">🚖</span> Taxi</div>
+      <div class="ni" onclick="go('tours')"><span class="ico">🌍</span> Tours</div>
+      <div class="ni" onclick="go('visa')"><span class="ico">🛂</span> Visa</div>
+      <div class="sb-sect">Support Services</div>
+      <div class="ni" onclick="go('hospital')"><span class="ico">🏥</span> Hospital</div>
+      <div class="ni" onclick="go('translators')"><span class="ico">🗣️</span> Translators</div>
+      <div class="ni" onclick="go('documents')"><span class="ico">📜</span> Documents</div>
+      <div class="sb-sect">Management</div>
+      <div class="ni" onclick="go('commissions')"><span class="ico">💰</span> Commissions</div>
+      <div class="ni" onclick="go('companies')"><span class="ico">🏢</span> Companies</div>
+      <div class="ni" onclick="go('partners')"><span class="ico">🤝</span> Partner Agents</div>
+      <div class="ni" onclick="go('agreements')"><span class="ico">📝</span> Agreements</div>
+      <div class="ni" onclick="go('vipbuilder')"><span class="ico">⭐</span> VIP Packages</div>
+      <div class="ni" onclick="go('analytics')"><span class="ico">📊</span> Analytics</div>
+      <div class="ni" onclick="go('dailytracking')"><span class="ico">📅</span> Daily Tracking</div>
+      <div class="ni" onclick="go('clients')"><span class="ico">👥</span> Clients</div>
+      <div class="ni" onclick="go('agents')"><span class="ico">🔑</span> Agents & IDs</div>
+      <div class="ni" onclick="go('collectors')"><span class="ico">🌟</span> ATE Showcase</div>
+      <div class="ni" onclick="go('notify')"><span class="ico">📲</span> Team Notify</div>
+      <div class="ni" onclick="go('settings')"><span class="ico">⚙️</span> Settings</div>
+      <div style="padding:10px 12px;margin-top:auto;display:flex;flex-direction:column;gap:5px;">
+        <button class="btn btn-gold" style="width:100%;font-size:10px;" onclick="genDailyReport()">📄 Daily Report</button>
+        <button class="btn btn-ghost" style="width:100%;font-size:10px;" onclick="fbSyncNow()">🔄 Sync Cloud</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main" id="mainArea">
+
+      <!-- ═══ DASHBOARD ═══ -->
+      <div class="page active" id="pg-dashboard">
+        <!-- TOP WELCOME BAR -->
+        <div style="background:linear-gradient(135deg,#060d3a,#1a2b8c);border-radius:16px;padding:20px 24px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 6px 28px rgba(26,43,140,.22);position:relative;overflow:hidden;">
+          <div style="position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.03);right:-40px;top:-60px;"></div>
+          <div style="position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(245,166,35,.06);left:-20px;bottom:-40px;"></div>
+          <div style="position:relative;z-index:1;">
+            <div style="font-size:10px;font-weight:800;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;margin-bottom:4px;">Afro Trip Express — Internal System</div>
+            <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;" id="dashGreet">Welcome back</div>
+            <div style="font-size:11px;color:rgba(255,255,255,.5);margin-top:4px;" id="dashDate"></div>
+          </div>
+          <div style="position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn btn-gold" onclick="go('quotation')" style="font-size:11px;">📄 New Quote</button>
+            <button class="btn" style="background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.2);font-size:11px;" onclick="genDailyReport()">📊 Daily Report</button>
+            <button class="btn" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);border:1.5px solid rgba(255,255,255,.15);font-size:11px;" onclick="fbSyncNow()">🔄 Sync</button>
+          </div>
+        </div>
+
+        <!-- STAT CARDS ROW -->
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px;" id="dStats"></div>
+
+        <!-- FX RATE WIDGET -->
+        <div id="fxWidget" style="background:linear-gradient(135deg,#060d3a,#1a2b8c);border-radius:14px;padding:14px 20px;margin-bottom:18px;box-shadow:0 4px 20px rgba(26,43,140,.2);">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span style="font-size:20px;">💱</span>
+              <div><div style="color:#fff;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;">Daily Exchange Rate</div>
+              <div style="color:rgba(255,255,255,.4);font-size:9px;" id="fxSavedAt">Set rates for today</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:10px;padding:7px 12px;">
+              <span style="color:var(--gold);font-size:12px;font-weight:800;">1 USD =</span>
+              <input type="number" id="fxUSD" placeholder="181" oninput="fxCalc()" style="width:72px;background:transparent;border:none;color:#fff;font-family:'DM Mono',monospace;font-size:15px;font-weight:700;outline:none;">
+              <span style="color:rgba(255,255,255,.5);font-size:11px;font-weight:700;">ETB</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:10px;padding:7px 12px;">
+              <span style="color:var(--gold);font-size:12px;font-weight:800;">1 EUR =</span>
+              <input type="number" id="fxEUR" placeholder="196" oninput="fxCalc()" style="width:72px;background:transparent;border:none;color:#fff;font-family:'DM Mono',monospace;font-size:15px;font-weight:700;outline:none;">
+              <span style="color:rgba(255,255,255,.5);font-size:11px;font-weight:700;">ETB</span>
+            </div>
+            <button onclick="fxSave()" style="background:var(--gold);color:var(--navy-d);border:none;border-radius:8px;padding:7px 16px;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;cursor:pointer;">💾 Save</button>
+            <div id="fxRateDisplay" style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="background:rgba(255,255,255,.08);border-radius:9px;padding:7px 12px;display:flex;align-items:center;gap:7px;">
+              <input type="number" id="fxAmt" placeholder="500" oninput="fxCalc()" style="width:90px;background:transparent;border:none;color:#fff;font-family:'DM Mono',monospace;font-size:14px;font-weight:700;outline:none;">
+              <select id="fxFrom" onchange="fxCalc()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:6px;color:#fff;padding:4px 8px;font-size:11px;font-weight:700;outline:none;cursor:pointer;">
+                <option value="USD">🇺🇸 USD</option><option value="EUR">🇪🇺 EUR</option><option value="ETB" selected>🇪🇹 ETB</option>
+              </select>
+            </div>
+            <button onclick="fxSwap()" style="background:rgba(245,166,35,.2);border:1.5px solid rgba(245,166,35,.4);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;flex-shrink:0;">⇄</button>
+            <div style="background:rgba(255,255,255,.08);border-radius:9px;padding:7px 12px;display:flex;align-items:center;gap:7px;">
+              <select id="fxTo" onchange="fxCalc()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:6px;color:#fff;padding:4px 8px;font-size:11px;font-weight:700;outline:none;cursor:pointer;">
+                <option value="USD">🇺🇸 USD</option><option value="EUR">🇪🇺 EUR</option><option value="ETB">🇪🇹 ETB</option>
+              </select>
+            </div>
+            <div style="background:rgba(255,255,255,.08);border-radius:9px;padding:7px 14px;min-width:140px;">
+              <span id="fxResult" style="font-family:'DM Mono',monospace;color:var(--gold);font-size:16px;font-weight:800;">= ETB 0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN GRID -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 340px;gap:16px;">
+
+          <!-- LEFT: Recent Orders -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="panel">
+              <div class="ph2">
+                <div class="ph2l"><span>📋</span><h3>Recent Orders</h3></div>
+                <button class="btn btn-ghost btn-sm" onclick="go('orders')">View All →</button>
+              </div>
+              <div style="padding:0;" id="dashRecent"></div>
+            </div>
+          </div>
+
+          <!-- MIDDLE: Service shortcuts grid -->
+          <div>
+            <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:flex;align-items:center;gap:7px;"><span style="width:3px;height:14px;background:var(--gold);border-radius:2px;display:block;"></span>Services</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" id="dashServGrid"></div>
+          </div>
+
+          <!-- RIGHT: Today summary + quick actions -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="panel">
+              <div class="ph2"><div class="ph2l"><span>📊</span><h3>Today's Activity</h3></div></div>
+              <div class="pb" id="dashSum"></div>
+            </div>
+            <div class="panel">
+              <div class="ph2"><div class="ph2l"><span>⚡</span><h3>Quick Actions</h3></div></div>
+              <div class="pb" style="display:flex;flex-direction:column;gap:7px;" id="dashQA"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ═══ ORDERS ═══ -->
+      <div class="page" id="pg-orders">
+        <div class="ph">
+          <div class="ph-l"><h2>📋 Orders & Bookings</h2><p>Review, track and manage all customer service requests with full checklist</p></div>
+          <div class="ph-r"><button class="btn btn-gold" onclick="go('quotation')">+ New Order</button></div>
+        </div>
+        <!-- Status filter buttons -->
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-ghost" onclick="filterOrders('')" id="of-all">All</button>
+          <button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none;" onclick="filterOrders('pending')">🟡 Pending</button>
+          <button class="btn btn-sm" style="background:#dbeafe;color:#1e40af;border:none;" onclick="filterOrders('review')">🔵 Under Review</button>
+          <button class="btn btn-sm btn-green" onclick="filterOrders('confirmed')">🟢 Confirmed</button>
+          <button class="btn btn-sm" style="background:var(--indigo-l);color:var(--indigo);border:none;" onclick="filterOrders('done')">✅ Done</button>
+          <button class="btn btn-sm btn-red" onclick="filterOrders('cancelled')">🔴 Cancelled</button>
+        </div>
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>📋</span><h3>All Orders</h3></div></div>
+          <div class="pb">
+            <div class="sbar">
+              <input class="sinput" placeholder="🔍 Search by client name, reference number, phone..." oninput="renderOrders(this.value)">
+            </div>
+            <div class="twrap" id="ordersWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDER REVIEW MODAL -->
+      <div class="moverlay" id="orderModal">
+        <div class="modal wide">
+          <div class="mhdr"><h3 id="orTitle">Order Review</h3><button class="mclose" onclick="closeM('orderModal')">✕</button></div>
+          <div id="orBody" style="max-height:75vh;overflow-y:auto;"></div>
+          <div class="mfoot">
+            <button class="btn btn-ghost btn-sm" onclick="closeM('orderModal')">Close</button>
+            <button class="btn btn-teal btn-sm" onclick="orPNG()">🖼 Export PNG</button>
+            <button class="btn btn-purple btn-sm" onclick="orPrint()">🖨 Print PDF</button>
+            <button class="btn btn-green btn-sm" onclick="orWA()">📲 WhatsApp</button>
+            <button class="btn btn-gold btn-sm" onclick="orConfirm()">✔ Confirm Order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ QUOTATION ═══ -->
+      <div class="page" id="pg-quotation">
+        <div class="ph">
+          <div class="ph-l"><h2>📄 Quotation Builder</h2><p>Build professional quotations with live receipt · PNG export · PDF print · WhatsApp send</p></div>
+        </div>
+        <div class="ql">
+          <!-- LEFT: FORM -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+
+            <!-- CLIENT -->
+            <div class="panel">
+              <div class="ph2"><div class="ph2l"><span>👤</span><h3>Client Details</h3></div></div>
+              <div class="pb">
+                <div class="g2">
+                  <div class="fg"><label>Full Name</label><input type="text" id="qn" placeholder="e.g. Abebe Kebede" oninput="qUpd()"></div>
+                  <div class="fg"><label>Phone Number</label><input type="text" id="qph" placeholder="+251 9XX XXX XXX" oninput="qUpd()"></div>
+                  <div class="fg"><label>Passport / ID Number</label><input type="text" id="qps" placeholder="Passport number" oninput="qUpd()"></div>
+                  <div class="fg"><label>Quotation Reference #</label><input type="text" id="qrf" placeholder="ATE-2025-001" oninput="qUpd()"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- FLIGHT DETAILS -->
+            <div class="panel">
+              <div class="ph2"><div class="ph2l"><span>✈️</span><h3>Flight Details</h3></div></div>
+              <div class="pb">
+                <div class="g4" style="margin-bottom:12px;">
+                  <div class="fg"><label>From (IATA)</label><input type="text" id="qfr" placeholder="ADD" maxlength="5" style="text-transform:uppercase;" oninput="qUpd();this.value=this.value.toUpperCase()"></div>
+                  <div class="fg"><label>To (IATA)</label><input type="text" id="qto" placeholder="JFK" maxlength="5" style="text-transform:uppercase;" oninput="qUpd();this.value=this.value.toUpperCase()"></div>
+                  <div class="fg"><label>Trip Type</label><select id="qtt" onchange="qUpd()"><option value="oneway">One-Way</option><option value="roundtrip">Round Trip</option></select></div>
+                  <div class="fg"><label>Visa Country</label><input type="text" id="qvc" placeholder="USA" oninput="qUpd()"></div>
+                </div>
+                <div class="g5" style="margin-bottom:12px;">
+                  <div class="fg"><label>Depart Date</label><input type="date" id="qsd" oninput="qUpd()"></div>
+                  <div class="fg"><label>Depart Time</label><input type="time" id="qdt" oninput="qUpd()"></div>
+                  <div class="fg"><label>Arrive Time</label><input type="time" id="qat" oninput="qUpd()"></div>
+                  <div class="fg"><label>Arrive City</label><input type="text" id="qac" placeholder="JFK" maxlength="5" style="text-transform:uppercase;" oninput="qUpd();this.value=this.value.toUpperCase()"></div>
+                  <div class="fg"><label>Class</label><select id="qcl" onchange="qUpd()"><option>Economy</option><option>Business</option><option>First</option></select></div>
+                </div>
+
+                <div class="sd">Select Airline</div>
+                <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px;" id="qALG"></div>
+                <div class="fg"><label>Or type airline name</label><input type="text" id="qALc" placeholder="e.g. Lufthansa, Air Arabia..." oninput="qCustAL()"></div>
+
+                <div class="sd" style="margin-top:14px;">Passengers</div>
+                <div class="g3">
+                  <div style="background:var(--light);border-radius:9px;border:1.5px solid var(--border);padding:11px;text-align:center;">
+                    <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:2px;">Adult</div>
+                    <div style="font-size:8px;color:var(--muted);margin-bottom:8px;">12+ years</div>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:11px;">
+                      <button class="pax-btn" onclick="qPx('a',-1)">−</button>
+                      <span class="pax-v" id="qpa">1</span>
+                      <button class="pax-btn" onclick="qPx('a',1)">+</button>
+                    </div>
+                  </div>
+                  <div style="background:var(--light);border-radius:9px;border:1.5px solid var(--border);padding:11px;text-align:center;">
+                    <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:2px;">Child</div>
+                    <div style="font-size:8px;color:var(--muted);margin-bottom:8px;">2–11 years</div>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:11px;">
+                      <button class="pax-btn" onclick="qPx('c',-1)">−</button>
+                      <span class="pax-v" id="qpc">0</span>
+                      <button class="pax-btn" onclick="qPx('c',1)">+</button>
+                    </div>
+                  </div>
+                  <div style="background:var(--light);border-radius:9px;border:1.5px solid var(--border);padding:11px;text-align:center;">
+                    <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:2px;">Infant</div>
+                    <div style="font-size:8px;color:var(--muted);margin-bottom:8px;">Under 2</div>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:11px;">
+                      <button class="pax-btn" onclick="qPx('i',-1)">−</button>
+                      <span class="pax-v" id="qpi">0</span>
+                      <button class="pax-btn" onclick="qPx('i',1)">+</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SERVICES & PRICING -->
+            <div class="panel">
+              <div class="ph2">
+                <div class="ph2l"><span>🛎️</span><h3>Services & Pricing</h3></div>
+                <div style="display:flex;gap:7px;">
+                  <button class="btn btn-sm" id="qBE" onclick="qCur('ETB')">🇪🇹 ETB</button>
+                  <button class="btn btn-sm btn-ghost" id="qBU" onclick="qCur('USD')">🇺🇸 USD</button>
+                </div>
+              </div>
+              <div class="pb">
+                <div id="qCurNote" style="background:var(--light);border:1.5px solid var(--border);border-radius:8px;padding:9px 13px;margin-bottom:13px;font-size:11px;color:var(--muted);">
+                  💳 <strong>ETB</strong> — Receipt shows CBE 🩷 &amp; E-Birr 💚 payment accounts
+                </div>
+                <table style="width:100%;border-collapse:collapse;">
+                  <thead>
+                    <tr style="background:var(--light);">
+                      <th style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--border);text-align:left;letter-spacing:.07em;">Service</th>
+                      <th style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--border);letter-spacing:.07em;">Net Cost</th>
+                      <th style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--border);letter-spacing:.07em;">Markup</th>
+                      <th style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--border);text-align:right;letter-spacing:.07em;">Client Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="qSvcs"></tbody>
+                </table>
+                <div style="margin-top:13px;background:linear-gradient(135deg,#060d3a,#1a2b8c);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div style="color:rgba(255,255,255,.58);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;">Grand Total</div>
+                    <div id="qPaxNote" style="color:rgba(255,255,255,.35);font-size:9px;margin-top:2px;">1 Passenger</div>
+                  </div>
+                  <div id="qGrand" style="font-family:'DM Mono',monospace;color:var(--gold);font-size:22px;font-weight:700;">ETB 0.00</div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:13px;flex-wrap:wrap;">
+                  <button class="btn btn-gold" onclick="qSave()">💾 Save Order</button>
+                  <button class="btn btn-navy" onclick="qExportPNG()">🖼 Export PNG</button>
+                  <button class="btn btn-purple" onclick="qPrint()">🖨 Print PDF</button>
+                  <button class="btn btn-green" onclick="qWhatsApp()">📲 WhatsApp</button>
+                  <button class="btn btn-ghost btn-sm" onclick="qReset()">↺ Reset</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT: LIVE RECEIPT -->
+          <div class="rs">
+            <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:0 0 9px;display:flex;align-items:center;gap:7px;">
+              <span style="width:3px;height:14px;background:var(--gold);border-radius:2px;display:block;"></span>
+              Live Receipt Preview
+            </div>
+            <div id="liveReceipt"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ FLIGHTS ═══ -->
+      <div class="page" id="pg-flights">
+        <div class="ph">
+          <div class="ph-l"><h2>✈️ Flight Tickets</h2><p>All flight orders, fare register — net fare, issue fee, commission tracking</p></div>
+          <div class="ph-r">
+            <button class="btn btn-ghost btn-sm" onclick="openFareModal()" title="Register a fare/price">💰 Add Fare</button>
+            <button class="btn btn-gold" onclick="go('quotation')">+ New Ticket</button>
+          </div>
+        </div>
+        <div class="sg c4" id="flightStats"></div>
+        <!-- FARE REGISTER -->
+        <div class="panel" style="margin-bottom:14px;">
+          <div class="ph2">
+            <div class="ph2l"><span>💰</span><h3>Fare Register — Net / Issue / Commission</h3></div>
+            <button class="btn btn-ghost btn-sm" onclick="openFareModal()">+ Add Fare</button>
+          </div>
+          <div class="pb"><div id="flightFaresTable"></div></div>
+        </div>
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>✈️</span><h3>All Flight Orders</h3></div></div>
+          <div class="pb">
+            <div class="sbar"><input class="sinput" placeholder="🔍 Search flights..." oninput="renderFlights(this.value)"></div>
+            <div class="twrap" id="flightsWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CLIENTS ═══ -->
+      <div class="page" id="pg-clients">
+        <div class="ph">
+          <div class="ph-l"><h2>👥 Client Database</h2><p>All customer profiles — auto-saved from orders</p></div>
+          <div class="ph-r"><button class="btn btn-gold" onclick="openM('clientModal')">+ Add Client</button></div>
+        </div>
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>👥</span><h3>Clients</h3></div></div>
+          <div class="pb">
+            <div class="sbar"><input class="sinput" placeholder="🔍 Search by name, phone, passport..." oninput="renderClients(this.value)"></div>
+            <div class="twrap" id="clientsWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ AGENTS ═══ -->
+      <div class="page" id="pg-agents">
+        <div class="ph">
+          <div class="ph-l"><h2>🔑 Agents & Staff ID Cards</h2><p>Staff accounts, roles, system access and ID card generator</p></div>
+          <div class="ph-r">
+            <button class="btn btn-navy btn-sm" onclick="openIDCardModal()">🪪 New ID Card</button>
+            <button class="btn btn-gold" onclick="openM('agentModal')">+ Add Agent</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>🔑</span><h3>System Agents</h3></div></div>
+          <div class="pb"><div class="twrap" id="agentsWrap"></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ SETTINGS ═══ -->
+      <div class="page" id="pg-settings">
+        <div class="ph"><div class="ph-l"><h2>⚙️ Settings</h2><p>Payment accounts, Firebase cloud backup, and data management</p></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+          <div class="panel">
+            <div class="ph2"><div class="ph2l"><span>💳</span><h3>ETB Payment Accounts</h3></div></div>
+            <div class="pb">
+              <div style="background:var(--pink-l);border:2.5px solid var(--pink);border-radius:11px;padding:16px;margin-bottom:12px;">
+                <div style="font-size:10px;font-weight:800;color:var(--pink);text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(219,39,119,.15);display:flex;align-items:center;gap:7px;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:var(--pink);display:block;flex-shrink:0;"></span>🏦 CBE — Commercial Bank of Ethiopia
+                </div>
+                <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:800;color:var(--pink);margin-bottom:5px;letter-spacing:.02em;">1000327646293</div>
+                <div style="font-size:11px;color:var(--muted);">Account Name: <strong>Ahmed Kader Muhumed</strong></div>
+              </div>
+              <div style="background:var(--green-l);border:2.5px solid var(--green);border-radius:11px;padding:16px;">
+                <div style="font-size:10px;font-weight:800;color:var(--green);text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(5,150,105,.15);display:flex;align-items:center;gap:7px;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:block;flex-shrink:0;"></span>📱 E-Birr
+                </div>
+                <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:800;color:var(--green);margin-bottom:5px;">Merchant Code: 423084</div>
+                <div style="font-size:11px;color:var(--muted);">Account Name: <strong>Afro Trip Express</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph2"><div class="ph2l"><span>💵</span><h3>USD Payment Accounts</h3></div></div>
+            <div class="pb">
+              <div style="background:var(--orange-l);border:2.5px solid var(--orange);border-radius:11px;padding:14px;margin-bottom:10px;">
+                <div style="font-size:10px;font-weight:800;color:var(--orange);text-transform:uppercase;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(234,88,12,.12);display:flex;align-items:center;gap:7px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--orange);display:block;"></span>📲 Telesom (Zaad)</div>
+                <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:800;color:var(--orange);margin-bottom:4px;">0636966403</div>
+                <div style="font-size:11px;color:var(--muted);">Name: <strong>Ahmed Kader Muhumed</strong></div>
+              </div>
+              <div style="background:var(--purple-l);border:2.5px solid var(--purple);border-radius:11px;padding:14px;margin-bottom:10px;">
+                <div style="font-size:10px;font-weight:800;color:var(--purple);text-transform:uppercase;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(124,58,237,.12);display:flex;align-items:center;gap:7px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--purple);display:block;"></span>💜 E-Dahab</div>
+                <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:800;color:var(--purple);margin-bottom:4px;">0656966403</div>
+                <div style="font-size:11px;color:var(--muted);">Name: <strong>Ahmed Kader Muhumed</strong></div>
+              </div>
+              <div style="background:var(--blue-l);border:2.5px solid var(--blue);border-radius:11px;padding:14px;">
+                <div style="font-size:10px;font-weight:800;color:var(--blue);text-transform:uppercase;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(2,132,199,.12);display:flex;align-items:center;gap:7px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--blue);display:block;"></span>🏦 Dahabshiil Bank</div>
+                <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:800;color:var(--blue);margin-bottom:4px;">210016391301</div>
+                <div style="font-size:11px;color:var(--muted);">Name: <strong>Ahmed Kader Muhumed</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIREBASE CONFIG -->
+        <div class="panel" style="margin-bottom:16px;">
+          <div class="ph2"><div class="ph2l"><span>☁️</span><h3>Firebase Cloud Backup</h3></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="sync-dot" id="fbSettingsDot" style="width:9px;height:9px;"></span>
+              <span id="fbSettingsLabel" style="font-size:10px;font-weight:700;color:var(--muted);">Not configured</span>
+            </div>
+          </div>
+          <div class="pb">
+            <div style="background:var(--blue-l);border:1.5px solid var(--blue);border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:11px;color:#1e40af;line-height:1.6;">
+              ☁️ <strong>Cloud Backup:</strong> Enter your Firebase config below to enable automatic cloud backup. All data stays in localStorage for speed — Firebase is the safety net. Data syncs automatically on every save.
+            </div>
+            <div class="g2">
+              <div class="fg"><label>Firebase API Key</label><input type="text" id="fb-apikey" placeholder="AIzaSy..."></div>
+              <div class="fg"><label>Auth Domain</label><input type="text" id="fb-domain" placeholder="your-project.firebaseapp.com"></div>
+              <div class="fg"><label>Database URL</label><input type="text" id="fb-dburl" placeholder="https://your-project-default-rtdb.firebaseio.com"></div>
+              <div class="fg"><label>Project ID</label><input type="text" id="fb-projid" placeholder="your-project-id"></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <button class="btn btn-navy" onclick="fbSaveConfig()">💾 Save Firebase Config</button>
+              <button class="btn btn-green" onclick="fbSyncNow()">🔄 Sync Now</button>
+              <button class="btn btn-ghost btn-sm" onclick="fbClearConfig()">✕ Clear Config</button>
+            </div>
+            <div id="fbSyncLog" style="margin-top:10px;font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;"></div>
+          </div>
+        </div>
+
+        <!-- DATA MANAGEMENT -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>🗄️</span><h3>Data Management & Export</h3></div></div>
+          <div class="pb">
+            <div style="margin-bottom:14px;">
+              <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">📊 Excel Export</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-green" onclick="exportAllToExcel()">📊 Export All (CSV Master)</button>
+                <button class="btn btn-teal btn-sm" onclick="exportToExcel('orders','Orders')">📋 Orders</button>
+                <button class="btn btn-teal btn-sm" onclick="exportToExcel('v_apps','Visa')">🛂 Visa</button>
+                <button class="btn btn-teal btn-sm" onclick="exportToExcel('hbooks','Hotels')">🏨 Hotels</button>
+                <button class="btn btn-teal btn-sm" onclick="exportToExcel('taxi_orders','Taxi')">🚖 Taxi</button>
+                <button class="btn btn-teal btn-sm" onclick="exportToExcel('tourbooks','Tours')">🌍 Tours</button>
+                <button class="btn btn-teal btn-sm" onclick="exportToExcel('hosp_refs','Hospital')">🏥 Hospital</button>
+                <button class="btn btn-teal btn-sm" onclick="exportToExcel('trans_books','Translators')">🗣️ Translators</button>
+                <button class="btn btn-teal btn-sm" onclick="exportToExcel('doc_reqs','Documents')">📜 Documents</button>
+              </div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">📄 Reports</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-purple" onclick="genDailyReport()">📄 Daily Report PDF</button>
+                <button class="btn btn-navy" onclick="exportAll()">📤 Export JSON Backup</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">⚠️ Danger Zone</div>
+              <button class="btn btn-red btn-sm" onclick="if(confirm('Clear ALL data? This cannot be undone!'))clearAll()">🗑️ Clear All Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ COMING SOON (Parts 3 & 4) ═══ -->
+      <!-- PART 4 still coming -->
+      <div class="page" id="pg-coming">
+        <div class="coming-soon">
+          <div class="cs-ico">🚧</div>
+          <h2>Coming in Part 4</h2>
+          <p>Hospital, Translators and Documents will be built next.</p>
+          <span class="cs-badge">Say "Part 4" to continue building</span>
+          <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <div style="background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:14px 22px;text-align:center;min-width:160px;">
+              <div style="font-size:26px;margin-bottom:6px;">🏥</div>
+              <div style="font-weight:800;font-size:12px;color:var(--navy);">Part 4</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px;">Hospital + Translators + Documents</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════
+           PART 3 — TOUR PACKAGES
+      ═══════════════════════════════════ -->
+      <div class="page" id="pg-tours">
+        <div class="ph">
+          <div class="ph-l"><h2>🌍 Tour Packages</h2><p>Ethiopia tourism — create, manage and sell professional packages with PDF &amp; WhatsApp</p></div>
+          <div class="ph-r">
+            <button class="btn btn-gold" onclick="openM('tourFormModal')">+ New Package</button>
+            <button class="btn btn-navy" onclick="openM('placeFormModal')">📍 Add Place</button>
+            <button class="btn btn-teal" onclick="openM('tourBookModal')">📅 Book Tour</button>
+          </div>
+        </div>
+        <!-- Category filter -->
+        <div style="display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap;" id="tourCatFilter">
+          <button class="btn btn-gold btn-sm" onclick="filterTours('')" id="tcat-all">🗺 All Packages</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterTours('Cultural')" id="tcat-Cultural">🎭 Cultural</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterTours('Historical')" id="tcat-Historical">🏛 Historical</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterTours('Nature')" id="tcat-Nature">🌿 Nature</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterTours('Adventure')" id="tcat-Adventure">🏔 Adventure</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterTours('Religious')" id="tcat-Religious">⛪ Religious</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterTours('City Tour')" id="tcat-City Tour">🏙 City</button>
+        </div>
+        <div class="sg c4" id="tourStats"></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;" id="tourCards"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="panel"><div class="ph2"><div class="ph2l"><span>📍</span><h3>Tourist Places — Ethiopia</h3></div></div><div class="pb"><div class="twrap" id="placesTable"></div></div></div>
+          <div class="panel"><div class="ph2"><div class="ph2l"><span>📅</span><h3>Tour Bookings</h3></div></div><div class="pb"><div class="twrap" id="tourBookingsTable"></div></div></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════
+           PART 3 — AFRO VISA SYSTEM
+      ═══════════════════════════════════ -->
+      <div class="page" id="pg-visa">
+
+        <!-- ── VISA TOP NAV ── -->
+        <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:0;background:#fff;border-radius:12px 12px 0 0;overflow:hidden;box-shadow:0 2px 10px rgba(26,43,140,.07);">
+          <button class="vt active" id="vt-dash"    onclick="vTab('dash')"     >📊 Overview</button>
+          <button class="vt"        id="vt-new"     onclick="vTab('new')"      >➕ New Application</button>
+          <button class="vt"        id="vt-apps"    onclick="vTab('apps')"     >📋 All Applications <span id="vBadgeAll"  class="nb" style="background:var(--navy);">0</span></button>
+          <button class="vt"        id="vt-appt"    onclick="vTab('appt')"     >📅 Appointments     <span id="vBadgeAppt" class="nb" style="background:var(--teal);">0</span></button>
+          <button class="vt"        id="vt-ctry"    onclick="vTab('ctry')"     >🌐 Countries &amp; Fees</button>
+          <button class="vt"        id="vt-report"  onclick="vTab('report')"   >💰 Reports</button>
+          <button class="vt" onclick="visaServicesPage()" style="margin-left:auto;background:var(--navy-xs);color:var(--navy);" title="Download All Visa Services PDF">📄 Services PDF</button>
+        </div>
+
+        <!-- ── OVERVIEW TAB ── -->
+        <div id="vc-dash" class="vc" style="display:block;">
+          <div style="padding:20px 0 10px;">
+            <div class="sg c4" id="vDashStats" style="margin-bottom:16px;"></div>
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px;">
+              <div>
+                <div class="panel" style="margin-bottom:14px;">
+                  <div class="ph2"><div class="ph2l"><span>📋</span><h3>Recent Applications</h3></div><button class="btn btn-ghost btn-sm" onclick="vTab('apps')">View All →</button></div>
+                  <div style="padding:0;" id="vRecentApps"></div>
+                </div>
+                <!-- 4 category tiles -->
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+                  <div onclick="vTab('new');setTimeout(()=>vSetCat('evisa'),100)" style="background:linear-gradient(135deg,#059669,#047857);border-radius:12px;padding:16px 12px;cursor:pointer;text-align:center;color:#fff;transition:all .2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:26px;margin-bottom:6px;">⚡</div><div style="font-size:12px;font-weight:800;">eVisa</div><div id="vTileEvisa" style="font-size:10px;opacity:.7;margin-top:3px;">0 apps</div></div>
+                  <div onclick="vTab('new');setTimeout(()=>vSetCat('sticker'),100)" style="background:linear-gradient(135deg,#1a2b8c,#2d45c0);border-radius:12px;padding:16px 12px;cursor:pointer;text-align:center;color:#fff;transition:all .2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:26px;margin-bottom:6px;">🏷</div><div style="font-size:12px;font-weight:800;">Sticker</div><div id="vTileSticker" style="font-size:10px;opacity:.7;margin-top:3px;">0 apps</div></div>
+                  <div onclick="vTab('appt')" style="background:linear-gradient(135deg,#0f766e,#0d9488);border-radius:12px;padding:16px 12px;cursor:pointer;text-align:center;color:#fff;transition:all .2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:26px;margin-bottom:6px;">📅</div><div style="font-size:12px;font-weight:800;">Appointments</div><div id="vTileAppt" style="font-size:10px;opacity:.7;margin-top:3px;">0 booked</div></div>
+                  <div onclick="vTab('ctry')" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);border-radius:12px;padding:16px 12px;cursor:pointer;text-align:center;color:#fff;transition:all .2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:26px;margin-bottom:6px;">🌐</div><div style="font-size:12px;font-weight:800;">Countries</div><div id="vTileCtry" style="font-size:10px;opacity:.7;margin-top:3px;">0 registered</div></div>
+                </div>
+              </div>
+              <div>
+                <div class="panel" style="margin-bottom:14px;">
+                  <div class="ph2"><div class="ph2l"><span>📊</span><h3>By Status</h3></div></div>
+                  <div class="pb" id="vStatusBreakdown"></div>
+                </div>
+                <div class="panel">
+                  <div class="ph2"><div class="ph2l"><span>🌍</span><h3>Top Countries</h3></div></div>
+                  <div class="pb" id="vTopCountries"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── NEW APPLICATION TAB ── -->
+        <div id="vc-new" class="vc" style="display:none;">
+          <div style="padding:20px 0;">
+            <!-- STEP 1: Category select -->
+            <div id="vstep1" style="margin-bottom:18px;">
+              <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;">Step 1 — Choose Visa Type</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <div id="vcat-evisa" onclick="vSetCat('evisa')" class="vcat-btn" style="background:var(--green-xs);border:2.5px solid var(--green);border-radius:12px;padding:14px 22px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .18s;">
+                  <span style="font-size:22px;">⚡</span>
+                  <div><div style="font-size:13px;font-weight:800;color:var(--green);">eVisa</div><div style="font-size:10px;color:var(--muted);">Online application</div></div>
+                </div>
+                <div id="vcat-sticker" onclick="vSetCat('sticker')" class="vcat-btn" style="background:var(--light);border:2.5px solid var(--border);border-radius:12px;padding:14px 22px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .18s;">
+                  <span style="font-size:22px;">🏷</span>
+                  <div><div style="font-size:13px;font-weight:800;color:var(--navy);">Sticker Visa</div><div style="font-size:10px;color:var(--muted);">Embassy application</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2: Country grid -->
+            <div id="vstep2" style="margin-bottom:18px;">
+              <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;">
+                <span>Step 2 — Select Country</span>
+                <input type="text" id="vCtrySearch" placeholder="🔍 Search country..." style="border:1.5px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;background:var(--light);outline:none;width:200px;" oninput="vRenderCountryGrid()">
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:9px;" id="vCountryGrid"></div>
+            </div>
+
+            <!-- STEP 3: Country info + form (shown after country selected) -->
+            <div id="vstep3" style="display:none;">
+              <!-- Country header banner -->
+              <div id="vCtryBanner" style="border-radius:12px;overflow:hidden;margin-bottom:16px;"></div>
+
+              <!-- Two-column: LEFT = agent form, RIGHT = customer copy -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+
+                <!-- LEFT: AGENT FORM -->
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                  <div class="panel">
+                    <div class="ph2" style="background:var(--navy-xs);"><div class="ph2l"><span>🔐</span><h3 style="color:var(--navy);">Agent Form — Internal</h3></div></div>
+                    <div class="pb">
+                      <!-- PHOTO UPLOAD -->
+                      <div style="background:var(--navy-xs);border:2px solid var(--navy);border-radius:11px;padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:14px;">
+                        <div>
+                          <div id="vPhotoDisplay" style="width:80px;height:100px;border-radius:9px;border:2px solid var(--gold);background:var(--light);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+                            <span style="font-size:28px;">📷</span>
+                          </div>
+                        </div>
+                        <div>
+                          <div style="font-size:11px;font-weight:800;color:var(--navy);margin-bottom:5px;">Applicant Photo (Required)</div>
+                          <div style="font-size:9px;color:var(--muted);margin-bottom:8px;">Used in application forms, status letters, approval documents & reports</div>
+                          <button class="btn btn-navy btn-sm" onclick="document.getElementById('vPhotoInput').click()">📷 Upload Photo</button>
+                          <button class="btn btn-ghost btn-sm" onclick="vClearPhoto()">✕ Clear</button>
+                          <input type="file" id="vPhotoInput" accept="image/*" style="display:none;" onchange="vLoadPhoto(this)">
+                        </div>
+                      </div>
+                      <div class="sd">👤 Client Personal Info</div>
+                      <div class="g2" style="margin-bottom:12px;">
+                        <div class="fg full"><label>Full Name (exactly as passport)</label><input type="text" id="vf-name" placeholder="Full name as in passport" oninput="vCalcPrice()"></div>
+                        <div class="fg"><label>Nationality</label><select id="vf-nat" style="font-size:12px;"><option value="">Select...</option></select></div>
+                        <div class="fg"><label>Date of Birth</label><input type="date" id="vf-dob"></div>
+                        <div class="fg"><label>Gender</label>
+                          <select id="vf-gender">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                          </select>
+                        </div>
+                        <div class="fg"><label>Marital Status</label>
+                          <select id="vf-marital" onchange="vToggleSpouse()">
+                            <option value="single">Single</option>
+                            <option value="married">Married</option>
+                            <option value="divorced">Divorced</option>
+                            <option value="widowed">Widowed</option>
+                          </select>
+                        </div>
+                        <div class="fg" id="vSpouseField" style="display:none;"><label>Spouse Full Name <span style="color:var(--red);">*</span></label><input type="text" id="vf-spouse" placeholder="Spouse full name (required if married)"></div>
+                        <div class="fg"><label>Father's Full Name <span style="color:var(--red);">*</span></label><input type="text" id="vf-father" placeholder="Father's full name"></div>
+                        <div class="fg"><label>Mother's Full Name</label><input type="text" id="vf-mother" placeholder="Mother's full name (if required)"></div>
+                        <div class="fg"><label>Phone Number</label><input type="text" id="vf-phone" placeholder="+251 ..."></div>
+                        <div class="fg"><label>Email Address</label><input type="email" id="vf-email" placeholder="email@example.com"></div>
+                        <div class="fg"><label>Occupation / Job Title</label><input type="text" id="vf-job" placeholder="e.g. Engineer, Teacher"></div>
+                        <div class="fg full"><label>Full Address</label><input type="text" id="vf-address" placeholder="City, sub-city, woreda, house number"></div>
+                      </div>
+                      <div class="sd">🛂 Passport Details</div>
+                      <div class="g2" style="margin-bottom:12px;">
+                        <div class="fg"><label>Passport Number</label><input type="text" id="vf-pp" placeholder="Passport number"></div>
+                        <div class="fg"><label>Passport Expiry</label><input type="date" id="vf-ppexp"></div>
+                        <div class="fg"><label>Place of Issue</label><input type="text" id="vf-ppissue" placeholder="e.g. Addis Ababa"></div>
+                        <div class="fg"><label>Issue Date</label><input type="date" id="vf-ppissued"></div>
+                      </div>
+                      <div class="sd">✈️ Travel Plan</div>
+                      <div class="g2" style="margin-bottom:12px;">
+                        <div class="fg"><label>Travel Date</label><input type="date" id="vf-travel" oninput="vCalcPrice()"></div>
+                        <div class="fg"><label>Return Date</label><input type="date" id="vf-return"></div>
+                        <div class="fg"><label>Visa Type</label><select id="vf-vtype" onchange="vCalcPrice()"><option>Tourist</option><option>Business</option><option>Student</option><option>Transit</option><option>Medical</option></select></div>
+                        <div class="fg"><label>Entry Type</label><select id="vf-entry" onchange="vCalcPrice()"><option value="single">Single Entry</option><option value="double">Double Entry</option><option value="multiple">Multiple Entry</option></select></div>
+                        <div class="fg"><label>Duration of Stay</label><select id="vf-dur"><option>Up to 30 days</option><option>Up to 60 days</option><option>Up to 90 days</option></select></div>
+                        <div class="fg"><label>Purpose of Visit</label><input type="text" id="vf-purpose" placeholder="e.g. Tourism, Business"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Document checklist -->
+                  <div class="panel">
+                    <div class="ph2" style="background:var(--navy-xs);"><div class="ph2l"><span>📁</span><h3 style="color:var(--navy);">Document Checklist</h3></div><button class="btn btn-ghost btn-sm" onclick="vCheckAll()">✔ All Present</button></div>
+                    <div class="pb"><div id="vDocChecklist"></div></div>
+                  </div>
+                </div>
+
+                <!-- RIGHT: Pricing + Customer receipt preview -->
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                  <!-- Pricing engine -->
+                  <div class="panel">
+                    <div class="ph2" style="background:var(--gold-l);"><div class="ph2l"><span>💰</span><h3 style="color:var(--amber);">Pricing Engine</h3></div></div>
+                    <div class="pb">
+                      <!-- Currency selector -->
+                      <div style="margin-bottom:14px;">
+                        <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">Payment Currency</div>
+                        <div style="display:flex;gap:8px;">
+                          <button id="vcur-etb" onclick="vSetCur('ETB')" style="background:var(--pink-l);border:2px solid var(--pink);border-radius:8px;padding:7px 14px;font-size:11px;font-weight:800;color:var(--pink);cursor:pointer;">🇪🇹 ETB</button>
+                          <button id="vcur-usd" onclick="vSetCur('USD')" style="background:var(--light);border:2px solid var(--border);border-radius:8px;padding:7px 14px;font-size:11px;font-weight:800;color:var(--muted);cursor:pointer;">🇺🇸 USD</button>
+                          <button id="vcur-eur" onclick="vSetCur('EUR')" style="background:var(--light);border:2px solid var(--border);border-radius:8px;padding:7px 14px;font-size:11px;font-weight:800;color:var(--muted);cursor:pointer;">🇪🇺 EUR</button>
+                        </div>
+                      </div>
+                      <!-- Fee breakdown -->
+                      <div id="vPriceBreakdown" style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px;"></div>
+                      <!-- Optional services -->
+                      <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">Optional Add-ons</div>
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px;" id="vOptionals"></div>
+                      <!-- Payment received -->
+                      <div style="background:var(--light);border:1.5px solid var(--border);border-radius:9px;padding:13px;margin-bottom:14px;">
+                        <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">💳 Payment Received</div>
+                        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;" id="vPayMethods"></div>
+                        <div class="g2">
+                          <div class="fg"><label>Amount Paid</label><input type="number" id="vf-paid" placeholder="0.00" oninput="vCalcPrice()"></div>
+                          <div class="fg"><label>Balance Remaining</label><input type="number" id="vf-balance" readonly style="background:#f0f3fb;"></div>
+                        </div>
+                      </div>
+                      <!-- Grand total -->
+                      <div id="vGrandTotal" style="background:linear-gradient(135deg,#060d3a,#1a2b8c);border-radius:11px;padding:14px 16px;"></div>
+                    </div>
+                  </div>
+                  <!-- Admin checklist -->
+                  <div class="panel">
+                    <div class="ph2" style="background:var(--indigo-l);"><div class="ph2l"><span>✅</span><h3 style="color:var(--indigo);">Agent Verification Checklist</h3></div></div>
+                    <div class="pb"><div id="vAgentChecklist" style="display:flex;flex-direction:column;gap:7px;"></div></div>
+                  </div>
+                  <!-- Notes -->
+                  <div class="panel">
+                    <div class="ph2"><div class="ph2l"><span>📝</span><h3>Agent Notes</h3></div></div>
+                    <div class="pb"><textarea id="vf-notes" style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px;font-family:'Syne',sans-serif;font-size:12px;background:var(--light);outline:none;resize:vertical;min-height:65px;" placeholder="Internal notes about this application..."></textarea></div>
+                  </div>
+                  <!-- Submit buttons -->
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-gold" style="flex:1;" onclick="vSaveApp()">💾 Save Application</button>
+                    <button class="btn btn-navy" onclick="vPrintReqSheet()">🖨 Requirements Sheet</button>
+                    <button class="btn btn-ghost btn-sm" onclick="vResetForm()">↺ Reset</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ALL APPLICATIONS TAB ── -->
+        <div id="vc-apps" class="vc" style="display:none;">
+          <div style="padding:20px 0;">
+            <div class="sg c4" id="vAppsStats" style="margin-bottom:16px;"></div>
+            <!-- Filters -->
+            <div style="display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-gold"  onclick="vFilterApps('','')">All</button>
+              <button class="btn btn-sm" style="background:var(--green-l);color:#065f46;border:none;" onclick="vFilterApps('','evisa')">⚡ eVisa</button>
+              <button class="btn btn-sm" style="background:var(--navy-xs);color:var(--navy);border:none;" onclick="vFilterApps('','sticker')">🏷 Sticker</button>
+              <button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none;"            onclick="vFilterApps('pending','')">🟡 Pending</button>
+              <button class="btn btn-sm" style="background:#dbeafe;color:#1e40af;border:none;"            onclick="vFilterApps('review','')">🔵 Under Review</button>
+              <button class="btn btn-sm" style="background:#fef3c7;color:#c2410c;border:none;"            onclick="vFilterApps('missing','')">🟠 Docs Missing</button>
+              <button class="btn btn-sm" style="background:var(--purple-l);color:var(--purple);border:none;" onclick="vFilterApps('submitted','')">🟣 Submitted</button>
+              <button class="btn btn-sm btn-green"  onclick="vFilterApps('approved','')">🟢 Approved</button>
+              <button class="btn btn-sm btn-red"    onclick="vFilterApps('rejected','')">🔴 Rejected</button>
+            </div>
+            <div class="sbar"><input class="sinput" placeholder="🔍 Search by name, passport, country, reference..." oninput="vSearchApps(this.value)"></div>
+            <div class="twrap" id="vAppsTable"></div>
+          </div>
+        </div>
+
+        <!-- ── APPOINTMENTS TAB ── -->
+        <div id="vc-appt" class="vc" style="display:none;">
+          <div style="padding:20px 0;">
+            <div class="ph">
+              <div class="ph-l"><h2>📅 Embassy Appointments</h2><p>Book and track all embassy appointment slots</p></div>
+              <div class="ph-r"><button class="btn btn-gold" onclick="openM('vApptModal')">+ New Appointment</button></div>
+            </div>
+            <div class="sg c4" id="vApptStats" style="margin-bottom:16px;"></div>
+            <!-- Embassy cards -->
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px;" id="vApptEmbassyCards"></div>
+            <!-- Appointments filter + list -->
+            <div style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-ghost" onclick="vFilterAppts('')">All</button>
+              <button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none;" onclick="vFilterAppts('scheduled')">📅 Scheduled</button>
+              <button class="btn btn-sm btn-green" onclick="vFilterAppts('confirmed')">✅ Confirmed</button>
+              <button class="btn btn-sm" style="background:var(--indigo-l);color:var(--indigo);border:none;" onclick="vFilterAppts('attended')">🏛 Attended</button>
+              <button class="btn btn-sm btn-red" onclick="vFilterAppts('cancelled')">❌ Cancelled</button>
+            </div>
+            <div class="panel"><div class="ph2"><div class="ph2l"><span>📅</span><h3>Appointments List</h3></div></div><div class="pb"><div class="twrap" id="vApptTable"></div></div></div>
+          </div>
+        </div>
+
+        <!-- ── COUNTRIES TAB ── -->
+        <div id="vc-ctry" class="vc" style="display:none;">
+          <div style="padding:20px 0;">
+            <div class="ph">
+              <div class="ph-l"><h2>🌐 Countries &amp; Fees</h2><p>Register, edit and manage all visa countries — eVisa and Sticker</p></div>
+              <div class="ph-r"><button class="btn btn-gold" onclick="vOpenAddCountry()">+ Add Country</button></div>
+            </div>
+            <div style="display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;" id="vCtryFilter">
+              <button class="btn btn-sm btn-gold" onclick="vFilterCtry('')">All Countries</button>
+              <button class="btn btn-sm btn-ghost" onclick="vFilterCtry('evisa')">⚡ eVisa Only</button>
+              <button class="btn btn-sm btn-ghost" onclick="vFilterCtry('sticker')">🏷 Sticker Only</button>
+            </div>
+            <div class="twrap" id="vCtryTable"></div>
+          </div>
+        </div>
+
+        <!-- ── REPORTS TAB ── -->
+        <div id="vc-report" class="vc" style="display:none;">
+          <div style="padding:20px 0;" id="vReportContent"></div>
+        </div>
+
+      </div><!-- /pg-visa -->
+
+      <!-- ═══════════════════════════════════
+           PART 4 — HOSPITAL / MEDICAL
+      ═══════════════════════════════════ -->
+      <div class="page" id="pg-hospital">
+        <div class="ph">
+          <div class="ph-l"><h2>🏥 Hospital & Medical Assistance</h2><p>Partner hospitals, patient referrals, medical appointment bookings & invoices</p></div>
+          <div class="ph-r">
+            <button class="btn btn-gold" onclick="openM('hospRegModal')">+ Register Hospital</button>
+            <button class="btn btn-navy" onclick="openHospRef()">📋 New Referral</button>
+          </div>
+        </div>
+        <!-- Stats -->
+        <div class="sg c4" id="hospStats"></div>
+        <!-- Partner Hospitals -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>🏥</span><h3>Partner Hospitals & Clinics</h3></div>
+            <div style="display:flex;gap:8px;">
+              <input class="sinput" style="max-width:220px;margin:0;" placeholder="Search hospitals..." oninput="renderHospitals(this.value)" id="hospSearch">
+              <select id="hospTypeFilter" onchange="renderHospitals()" style="border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;background:var(--light);outline:none;">
+                <option value="">All Types</option>
+                <option value="general">General</option>
+                <option value="specialty">Specialty</option>
+                <option value="clinic">Clinic</option>
+                <option value="dental">Dental</option>
+                <option value="eye">Eye</option>
+                <option value="international">International</option>
+              </select>
+            </div>
+          </div>
+          <div class="pb"><div class="twrap" id="hospitalsTable"></div></div>
+        </div>
+        <!-- Patient Referrals -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>📋</span><h3>Patient Referrals & Appointments</h3></div>
+            <div style="display:flex;gap:7px;">
+              <button class="btn btn-sm btn-ghost" onclick="filterHospRef('')">All</button>
+              <button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none;" onclick="filterHospRef('pending')">⏳ Pending</button>
+              <button class="btn btn-sm btn-green" onclick="filterHospRef('confirmed')">✅ Confirmed</button>
+              <button class="btn btn-sm btn-ghost" onclick="filterHospRef('completed')">🏁 Completed</button>
+              <button class="btn btn-sm btn-red" onclick="filterHospRef('cancelled')">✖ Cancelled</button>
+            </div>
+          </div>
+          <div class="pb"><div class="twrap" id="hospRefTable"></div></div>
+        </div>
+      </div><!-- /pg-hospital -->
+
+      <!-- ════ HOSPITAL MODALS ════ -->
+      <!-- Register Hospital Modal -->
+      <div class="moverlay" id="hospRegModal">
+        <div class="modal">
+          <div class="mhdr"><h3 id="hospRegTitle">🏥 Register Hospital / Clinic</h3><button class="mclose" onclick="closeM('hospRegModal')">✕</button></div>
+          <div class="mbody"><div class="g2">
+            <div class="fg full"><label>Hospital / Clinic Name</label><input type="text" id="hreg-name" placeholder="e.g. Black Lion Hospital"></div>
+            <div class="fg"><label>Type</label><select id="hreg-type"><option value="general">General Hospital</option><option value="specialty">Specialty Hospital</option><option value="clinic">Clinic</option><option value="dental">Dental Clinic</option><option value="eye">Eye Clinic</option><option value="international">International Hospital</option></select></div>
+            <div class="fg"><label>Phone</label><input type="text" id="hreg-phone" placeholder="+251 ..."></div>
+            <div class="fg"><label>Email</label><input type="email" id="hreg-email" placeholder="hospital@email.com"></div>
+            <div class="fg full"><label>Address / Location</label><input type="text" id="hreg-address" placeholder="Full address in Addis Ababa or city"></div>
+            <div class="fg"><label>Contact Person</label><input type="text" id="hreg-contact" placeholder="Liaison / coordinator name"></div>
+            <div class="fg"><label>Contact Phone</label><input type="text" id="hreg-cphone" placeholder="Direct line"></div>
+            <div class="fg"><label>Our Service Fee (ETB)</label><input type="number" id="hreg-fee" placeholder="0"></div>
+            <div class="fg"><label>Commission / Agreement</label><select id="hreg-agree"><option value="none">No Commission</option><option value="fixed">Fixed Fee Per Referral</option><option value="percent">Percentage of Bill</option><option value="mou">MOU / Partnership</option></select></div>
+            <div class="fg full"><label>Services / Specialties</label><textarea id="hreg-svcs" placeholder="Cardiology, Orthopedics, General Surgery, Radiology..."></textarea></div>
+            <div class="fg full"><label>Notes</label><textarea id="hreg-notes" placeholder="Special instructions, discount info, contact notes..."></textarea></div>
+          </div></div>
+          <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('hospRegModal')">Cancel</button><button class="btn btn-gold" id="hospRegSaveBtn" onclick="hospSaveReg()">💾 Save Hospital</button></div>
+        </div>
+      </div>
+
+      <!-- New Referral Modal -->
+      <div class="moverlay" id="hospRefModal">
+        <div class="modal wide">
+          <div class="mhdr"><h3 id="hospRefTitle">📋 New Patient Referral</h3><button class="mclose" onclick="closeM('hospRefModal')">✕</button></div>
+          <div class="mbody"><div class="g2">
+            <div class="fg full"><label>Patient Full Name</label><input type="text" id="href-name" placeholder="Patient's full name"></div>
+            <div class="fg"><label>Phone</label><input type="text" id="href-phone" placeholder="+251 ..."></div>
+            <div class="fg"><label>Passport / ID</label><input type="text" id="href-id" placeholder="ID or passport number"></div>
+            <div class="fg"><label>Nationality</label><input type="text" id="href-nat" placeholder="e.g. Ethiopian"></div>
+            <div class="fg"><label>Hospital / Clinic</label><select id="href-hosp"><option value="">Select hospital...</option></select></div>
+            <div class="fg"><label>Medical Department</label><input type="text" id="href-dept" placeholder="e.g. Cardiology, General, Orthopedics"></div>
+            <div class="fg"><label>Appointment Date</label><input type="date" id="href-date"></div>
+            <div class="fg"><label>Appointment Time</label><input type="time" id="href-time"></div>
+            <div class="fg"><label>Doctor / Specialist</label><input type="text" id="href-doctor" placeholder="Dr. name (if known)"></div>
+            <div class="fg"><label>Urgency</label><select id="href-urgency"><option value="routine">Routine</option><option value="urgent">Urgent</option><option value="emergency">Emergency</option></select></div>
+            <div class="fg"><label>Our Fee (ETB)</label><input type="number" id="href-fee" placeholder="0"></div>
+            <div class="fg"><label>Currency</label><select id="href-cur"><option value="ETB">ETB</option><option value="USD">USD</option></select></div>
+            <div class="fg full"><label>Medical Reason / Complaint</label><textarea id="href-reason" placeholder="Brief description of the patient's medical need..."></textarea></div>
+            <div class="fg full"><label>Documents Required</label><textarea id="href-docs" placeholder="Referral letter, medical records, passport copy..."></textarea></div>
+            <div class="fg full"><label>Agent Notes</label><textarea id="href-notes" placeholder="Internal notes, insurance info, special instructions..."></textarea></div>
+          </div></div>
+          <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('hospRefModal')">Cancel</button><button class="btn btn-gold" id="hospRefSaveBtn" onclick="hospSaveRef()">💾 Save Referral</button></div>
+        </div>
+      </div>
+
+      <!-- Referral Detail Modal -->
+      <div class="moverlay" id="hospDetailModal">
+        <div class="modal wide">
+          <div class="mhdr"><h3 id="hospDetailTitle">Referral Detail</h3><button class="mclose" onclick="closeM('hospDetailModal')">✕</button></div>
+          <div class="mbody" id="hospDetailBody" style="padding:0;"></div>
+          <div class="mfoot">
+            <button class="btn btn-ghost btn-sm" onclick="closeM('hospDetailModal')">Close</button>
+            <button class="btn btn-teal btn-sm" onclick="hospRefPNG()">🖼 PNG</button>
+            <button class="btn btn-purple btn-sm" onclick="hospRefPDF()">🖨 PDF</button>
+            <button class="btn btn-green btn-sm" onclick="hospRefWA()">📲 WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════
+           PART 4 — TRANSLATORS
+      ═══════════════════════════════════ -->
+      <div class="page" id="pg-translators">
+        <div class="ph">
+          <div class="ph-l"><h2>🗣️ Translator & Interpreter Roster</h2><p>Register translators, manage bookings & issue official assignment letters</p></div>
+          <div class="ph-r">
+            <button class="btn btn-gold" onclick="openM('transRegModal')">+ Register Translator</button>
+            <button class="btn btn-navy" onclick="openTransBook()">📅 New Booking</button>
+          </div>
+        </div>
+        <div class="sg c4" id="transStats"></div>
+        <!-- Translator Roster -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>🗣️</span><h3>Translator Roster</h3></div>
+            <div style="display:flex;gap:8px;">
+              <input class="sinput" style="max-width:220px;margin:0;" placeholder="Search by name or language..." oninput="renderTranslators(this.value)" id="transSearch">
+              <select id="transLangFilter" onchange="renderTranslators()" style="border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;background:var(--light);outline:none;">
+                <option value="">All Languages</option>
+                <option>English</option><option>French</option><option>Arabic</option><option>Chinese</option>
+                <option>Turkish</option><option>Italian</option><option>Spanish</option><option>German</option>
+                <option>Russian</option><option>Somali</option><option>Amharic</option><option>Tigrinya</option>
+                <option>Swahili</option><option>Portuguese</option><option>Japanese</option>
+              </select>
+            </div>
+          </div>
+          <div class="pb"><div class="twrap" id="transRosterTable"></div></div>
+        </div>
+        <!-- Bookings -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>📅</span><h3>Translator Bookings</h3></div>
+            <div style="display:flex;gap:7px;">
+              <button class="btn btn-sm btn-ghost" onclick="filterTransBooks('')">All</button>
+              <button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none;" onclick="filterTransBooks('pending')">Pending</button>
+              <button class="btn btn-sm btn-green" onclick="filterTransBooks('confirmed')">Confirmed</button>
+              <button class="btn btn-sm btn-ghost" onclick="filterTransBooks('completed')">Completed</button>
+            </div>
+          </div>
+          <div class="pb"><div class="twrap" id="transBookTable"></div></div>
+        </div>
+      </div><!-- /pg-translators -->
+
+      <!-- ════ TRANSLATOR MODALS ════ -->
+      <div class="moverlay" id="transRegModal">
+        <div class="modal wide">
+          <div class="mhdr"><h3 id="transRegTitle">🗣️ Register Translator</h3><button class="mclose" onclick="closeM('transRegModal')">✕</button></div>
+          <div class="mbody"><div class="g2">
+            <!-- PHOTO UPLOAD -->
+            <div class="fg full">
+              <div style="display:flex;align-items:center;gap:16px;background:var(--navy-xs);border:2px solid var(--navy);border-radius:11px;padding:13px 16px;">
+                <div id="transPhotoDisplay" style="width:72px;height:90px;border-radius:9px;border:2.5px solid var(--gold);background:var(--light);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:28px;">📷</div>
+                <div>
+                  <div style="font-size:11px;font-weight:800;color:var(--navy);margin-bottom:4px;">Translator Photo <span style="color:var(--red);">*</span></div>
+                  <div style="font-size:9px;color:var(--muted);margin-bottom:8px;">Used on Authorized ID Card — passport-style photo recommended</div>
+                  <div style="display:flex;gap:7px;">
+                    <button class="btn btn-navy btn-sm" onclick="document.getElementById('transPhotoInput').click()">📷 Upload Photo</button>
+                    <button class="btn btn-ghost btn-sm" onclick="transRegClearPhoto()">✕ Clear</button>
+                  </div>
+                  <input type="file" id="transPhotoInput" accept="image/*" style="display:none;" onchange="transRegLoadPhoto(this)">
+                </div>
+              </div>
+            </div>
+            <div class="fg full"><label>Full Name</label><input type="text" id="treg-name" placeholder="Translator's full name"></div>
+            <div class="fg"><label>Phone</label><input type="text" id="treg-phone" placeholder="+251 ..."></div>
+            <div class="fg"><label>Email</label><input type="email" id="treg-email" placeholder="email@example.com"></div>
+            <div class="fg"><label>Gender</label><select id="treg-gender"><option value="male">Male</option><option value="female">Female</option></select></div>
+            <div class="fg"><label>Primary Language</label><select id="treg-lang1"><option>English</option><option>French</option><option>Arabic</option><option>Chinese</option><option>Turkish</option><option>Italian</option><option>Spanish</option><option>German</option><option>Russian</option><option>Somali</option><option>Amharic</option><option>Tigrinya</option><option>Swahili</option><option>Portuguese</option><option>Japanese</option></select></div>
+            <div class="fg"><label>Secondary Language</label><select id="treg-lang2"><option value="">None</option><option>English</option><option>French</option><option>Arabic</option><option>Chinese</option><option>Turkish</option><option>Italian</option><option>Spanish</option><option>German</option><option>Russian</option><option>Somali</option><option>Amharic</option><option>Tigrinya</option><option>Swahili</option><option>Portuguese</option><option>Japanese</option></select></div>
+            <div class="fg"><label>Specialization</label><select id="treg-spec"><option value="general">General</option><option value="medical">Medical</option><option value="legal">Legal</option><option value="business">Business</option><option value="tourism">Tourism</option><option value="technical">Technical</option></select></div>
+            <div class="fg"><label>Availability</label><select id="treg-avail"><option value="fulltime">Full-Time</option><option value="parttime">Part-Time</option><option value="ondemand">On-Demand</option></select></div>
+            <div class="fg"><label>Rate Per Day (ETB)</label><input type="number" id="treg-rate" placeholder="e.g. 2000"></div>
+            <div class="fg"><label>Rate Per Hour (ETB)</label><input type="number" id="treg-rateh" placeholder="e.g. 300"></div>
+            <div class="fg"><label>Service Agreement Status</label><select id="treg-nda"><option value="pending">⏳ Not Yet Signed</option><option value="signed">✅ Agreement Signed</option><option value="reviewing">📋 Under Review</option><option value="expired">⚠️ Expired — Needs Renewal</option></select></div>
+            <div class="fg full"><label>Certifications / Notes</label><textarea id="treg-notes" placeholder="Degree, certifications, experience, special skills..."></textarea></div>
+          </div></div>
+          <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('transRegModal')">Cancel</button><button class="btn btn-teal" onclick="transSaveReg();setTimeout(()=>{const t=DB.get('translators',[]).slice(-1)[0];if(t)transGenAuthID(t.id);},600)">💾 Save &amp; Generate ID</button><button class="btn btn-gold" id="transRegSaveBtn" onclick="transSaveReg()">💾 Save Only</button></div>
+        </div>
+      </div>
+
+      <!-- New Translator Booking Modal -->
+      <div class="moverlay" id="transBookModal">
+        <div class="modal wide">
+          <div class="mhdr"><h3 id="transBookTitle">📅 New Translator Booking</h3><button class="mclose" onclick="closeM('transBookModal')">✕</button></div>
+          <div class="mbody"><div class="g2">
+            <div class="fg full"><label>Client / Company Name</label><input type="text" id="tbook-client" placeholder="Who needs the translator?"></div>
+            <div class="fg"><label>Phone</label><input type="text" id="tbook-phone" placeholder="+251 ..."></div>
+            <div class="fg"><label>Translator</label><select id="tbook-trans"><option value="">Select translator...</option></select></div>
+            <div class="fg"><label>Language Pair</label><input type="text" id="tbook-lang" placeholder="e.g. English ↔ Amharic"></div>
+            <div class="fg"><label>Assignment Type</label><select id="tbook-type"><option value="interpretation">Live Interpretation</option><option value="translation">Document Translation</option><option value="medical">Medical Escort</option><option value="business">Business Meeting</option><option value="tour">Tour Guide</option><option value="court">Court / Legal</option></select></div>
+            <div class="fg"><label>Start Date</label><input type="date" id="tbook-date"></div>
+            <div class="fg"><label>Start Time</label><input type="time" id="tbook-time"></div>
+            <div class="fg"><label>Duration</label><select id="tbook-dur"><option value="1hr">1 Hour</option><option value="2hr">2 Hours</option><option value="halfday">Half Day (4h)</option><option value="fullday">Full Day (8h)</option><option value="multiday">Multi-Day</option></select></div>
+            <div class="fg"><label>Fee (ETB)</label><input type="number" id="tbook-fee" placeholder="0"></div>
+            <div class="fg"><label>Currency</label><select id="tbook-cur"><option value="ETB">ETB</option><option value="USD">USD</option></select></div>
+            <div class="fg full"><label>Assignment Location / Details</label><textarea id="tbook-notes" placeholder="Location, context, special requirements..."></textarea></div>
+          </div></div>
+          <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('transBookModal')">Cancel</button><button class="btn btn-gold" id="transBookSaveBtn" onclick="transSaveBook()">💾 Save Booking</button></div>
+        </div>
+      </div>
+
+      <!-- Translator Detail Modal -->
+      <div class="moverlay" id="transDetailModal">
+        <div class="modal wide">
+          <div class="mhdr"><h3 id="transDetailTitle">Booking Detail</h3><button class="mclose" onclick="closeM('transDetailModal')">✕</button></div>
+          <div class="mbody" id="transDetailBody" style="padding:0;"></div>
+          <div class="mfoot">
+            <button class="btn btn-ghost btn-sm" onclick="closeM('transDetailModal')">Close</button>
+            <button class="btn btn-purple btn-sm" onclick="transBookPDF()">🖨 Assignment Letter</button>
+            <button class="btn btn-green btn-sm" onclick="transBookWA()">📲 WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════
+           PART 4 — DOCUMENTS
+      ═══════════════════════════════════ -->
+      <div class="page" id="pg-documents">
+        <div class="ph">
+          <div class="ph-l"><h2>📜 Document Services Center</h2><p>Manage document requests: attestation, authentication, apostille, notarization & more</p></div>
+          <div class="ph-r">
+            <button class="btn btn-gold" onclick="openDocReq()">+ New Document Request</button>
+          </div>
+        </div>
+        <div class="sg c4" id="docStats"></div>
+        <!-- Service Type Info Cards -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;" id="docServiceCards"></div>
+        <!-- Requests Table -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>📜</span><h3>Document Requests</h3></div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-ghost" onclick="filterDocReqs('')">All</button>
+              <button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none;" onclick="filterDocReqs('pending')">⏳ Pending</button>
+              <button class="btn btn-sm btn-blue btn-sm" style="background:var(--blue-l);color:var(--blue);border:none;" onclick="filterDocReqs('processing')">🔵 Processing</button>
+              <button class="btn btn-sm btn-green" onclick="filterDocReqs('ready')">✅ Ready</button>
+              <button class="btn btn-sm btn-gold" onclick="filterDocReqs('delivered')">📦 Delivered</button>
+              <button class="btn btn-sm btn-red" onclick="filterDocReqs('cancelled')">✖ Cancelled</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;padding:12px 17px;background:#fafbff;border-bottom:1px solid var(--border);">
+            <input class="sinput" style="margin:0;" placeholder="Search by client name, passport, reference..." oninput="renderDocReqs(this.value)" id="docSearch">
+            <select id="docTypeFilter" onchange="renderDocReqs()" style="border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;background:var(--light);outline:none;min-width:180px;">
+              <option value="">All Document Types</option>
+              <option value="attestation">Attestation</option>
+              <option value="apostille">Apostille</option>
+              <option value="authentication">Authentication</option>
+              <option value="notarization">Notarization</option>
+              <option value="translation">Certified Translation</option>
+              <option value="invitation">Invitation Letter</option>
+              <option value="sponsorship">Sponsorship Letter</option>
+              <option value="medical">Medical Certificate</option>
+              <option value="police">Police Clearance</option>
+              <option value="birth">Birth Certificate</option>
+              <option value="marriage">Marriage Certificate</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="pb"><div class="twrap" id="docReqTable"></div></div>
+        </div>
+      </div><!-- /pg-documents -->
+
+      <!-- ════ DOCUMENTS MODALS ════ -->
+      <div class="moverlay" id="docReqModal">
+        <div class="modal wide">
+          <div class="mhdr"><h3 id="docReqTitle">📜 New Document Request</h3><button class="mclose" onclick="closeM('docReqModal')">✕</button></div>
+          <div class="mbody"><div class="g2">
+            <div class="fg full"><label>Client Full Name</label><input type="text" id="dreq-name" placeholder="Client's full name as in passport"></div>
+            <div class="fg"><label>Phone</label><input type="text" id="dreq-phone" placeholder="+251 ..."></div>
+            <div class="fg"><label>Passport / National ID</label><input type="text" id="dreq-id" placeholder="Passport or ID number"></div>
+            <div class="fg"><label>Nationality</label><input type="text" id="dreq-nat" placeholder="e.g. Ethiopian"></div>
+            <div class="fg"><label>Document Type</label>
+              <select id="dreq-type" onchange="docTypeChanged()">
+                <option value="attestation">📋 Attestation</option>
+                <option value="apostille">🔏 Apostille</option>
+                <option value="authentication">✅ Authentication</option>
+                <option value="notarization">⚖️ Notarization</option>
+                <option value="translation">🌐 Certified Translation</option>
+                <option value="invitation">📩 Invitation Letter</option>
+                <option value="sponsorship">🤝 Sponsorship Letter</option>
+                <option value="medical">🏥 Medical Certificate</option>
+                <option value="police">🚔 Police Clearance</option>
+                <option value="birth">👶 Birth Certificate</option>
+                <option value="marriage">💍 Marriage Certificate</option>
+                <option value="other">📄 Other</option>
+              </select>
+            </div>
+            <div class="fg"><label>Destination Country</label><input type="text" id="dreq-dest" placeholder="Country where document will be used"></div>
+            <div class="fg"><label>Requested Date</label><input type="date" id="dreq-date"></div>
+            <div class="fg"><label>Urgency</label><select id="dreq-urgency"><option value="normal">Normal (5–7 days)</option><option value="express">Express (2–3 days)</option><option value="urgent">Urgent (Same/Next Day)</option></select></div>
+            <div class="fg"><label>Service Fee (ETB)</label><input type="number" id="dreq-fee" placeholder="0"></div>
+            <div class="fg"><label>Gov/Embassy Fee (ETB)</label><input type="number" id="dreq-govfee" placeholder="0"></div>
+            <div class="fg full"><label>Document Description / Details</label><textarea id="dreq-desc" placeholder="Describe the document(s), source country, issuing authority, purpose..."></textarea></div>
+            <div class="fg full"><label>Submitted Documents (checklist)</label><textarea id="dreq-submitted" placeholder="List what the client has submitted: original doc, passport copy, photo..."></textarea></div>
+            <div class="fg full"><label>Agent Notes</label><textarea id="dreq-notes" placeholder="Processing steps, tracking info, special instructions..."></textarea></div>
+          </div></div>
+          <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('docReqModal')">Cancel</button><button class="btn btn-gold" id="docReqSaveBtn" onclick="docSaveReq()">💾 Save Request</button></div>
+        </div>
+      </div>
+
+      <!-- Document Detail Modal -->
+      <div class="moverlay" id="docDetailModal">
+        <div class="modal wide">
+          <div class="mhdr"><h3 id="docDetailTitle">Document Request Detail</h3><button class="mclose" onclick="closeM('docDetailModal')">✕</button></div>
+          <div class="mbody" id="docDetailBody" style="padding:0;"></div>
+          <div class="mfoot">
+            <button class="btn btn-ghost btn-sm" onclick="closeM('docDetailModal')">Close</button>
+            <button class="btn btn-teal btn-sm" onclick="docDetailPNG()">🖼 PNG</button>
+            <button class="btn btn-purple btn-sm" onclick="docDetailPDF()">🖨 PDF</button>
+            <button class="btn btn-green btn-sm" onclick="docDetailWA()">📲 WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ VISA MODALS ════ -->
+
+      <!-- Application Detail / Preview -->
+      <div class="moverlay" id="vAppDetailModal">
+        <div class="modal wide">
+          <div class="mhdr"><h3 id="vDetailTitle">Application Detail</h3><button class="mclose" onclick="closeM('vAppDetailModal')">✕</button></div>
+          <div class="mbody" id="vDetailBody" style="padding:0;"></div>
+          <div class="mfoot">
+            <button class="btn btn-ghost btn-sm" onclick="closeM('vAppDetailModal')">Close</button>
+            <button class="btn btn-teal btn-sm" onclick="vDetailPNG()">🖼 PNG</button>
+            <button class="btn btn-purple btn-sm" onclick="vDetailPDF()">🖨 PDF</button>
+            <button class="btn btn-navy btn-sm" onclick="vDetailReqSheet()">📋 Requirements</button>
+            <button class="btn btn-green btn-sm" onclick="vDetailWA()">📲 WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Letter Modal -->
+      <div class="moverlay" id="vLetterModal">
+        <div class="modal wide">
+          <div class="mhdr"><h3 id="vLetterTitle">Status Letter</h3><button class="mclose" onclick="closeM('vLetterModal')">✕</button></div>
+          <div class="mbody">
+            <!-- Custom note field -->
+            <div style="background:var(--gold-l);border:1.5px solid var(--gold);border-radius:9px;padding:12px 14px;margin-bottom:14px;">
+              <div style="font-size:10px;font-weight:800;color:var(--amber);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">📝 Add Custom Note / Explanation (optional)</div>
+              <textarea id="vLetterCustomNote" placeholder="Add a specific explanation or instruction for the customer — e.g. 'Please bring your bank statement and passport copy to our office by Thursday'" style="width:100%;border:1.5px solid var(--gold);border-radius:7px;padding:9px 12px;font-family:'Syne',sans-serif;font-size:12px;background:#fff;outline:none;resize:vertical;min-height:60px;" oninput="vRefreshLetter()"></textarea>
+            </div>
+            <div id="vLetterBody"></div>
+          </div>
+          <div class="mfoot">
+            <button class="btn btn-ghost btn-sm" onclick="closeM('vLetterModal')">Close</button>
+            <button class="btn btn-purple btn-sm" onclick="vPrintLetter()">🖨 Print</button>
+            <button class="btn btn-green btn-sm" onclick="vWALetter()">📲 WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appointment Modal -->
+      <div class="moverlay" id="vApptModal">
+        <div class="modal">
+          <div class="mhdr"><h3>📅 New Embassy Appointment</h3><button class="mclose" onclick="closeM('vApptModal')">✕</button></div>
+          <div class="mbody"><div class="g2">
+            <div class="fg full"><label>Client Name</label><input type="text" id="va-name" placeholder="Client full name"></div>
+            <div class="fg"><label>Phone</label><input type="text" id="va-phone" placeholder="+251 ..."></div>
+            <div class="fg"><label>Passport Number</label><input type="text" id="va-pp" placeholder="Passport #"></div>
+            <div class="fg"><label>Nationality</label><input type="text" id="va-nat" placeholder="e.g. Ethiopian"></div>
+            <div class="fg"><label>Embassy / Country</label><select id="va-embassy"><option value="">Select embassy...</option></select></div>
+            <div class="fg"><label>Visa Type</label><select id="va-vtype"><option>Tourist</option><option>Business</option><option>Student</option><option>Schengen</option><option>Work</option><option>Medical</option></select></div>
+            <div class="fg"><label>Appointment Date</label><input type="date" id="va-date"></div>
+            <div class="fg"><label>Appointment Time</label><input type="time" id="va-time"></div>
+            <div class="fg"><label>Online Reference #</label><input type="text" id="va-ref" placeholder="Embassy booking reference"></div>
+            <div class="fg"><label>Booking Website</label><input type="text" id="va-web" placeholder="e.g. vfsglobal.com, ustraveldocs.com"></div>
+            <div class="fg full"><label>Notes / Documents to Bring</label><textarea id="va-notes" placeholder="Special instructions, required documents list..."></textarea></div>
+          </div></div>
+          <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('vApptModal')">Cancel</button><button class="btn btn-gold" onclick="vSaveAppt()">💾 Save Appointment</button></div>
+        </div>
+      </div>
+
+      <!-- Add / Edit Country Modal -->
+      <div class="moverlay" id="vAddCountryModal">
+        <div class="modal">
+          <div class="mhdr"><h3 id="vCtryModalTitle">🌐 Add Country</h3><button class="mclose" onclick="closeM('vAddCountryModal')">✕</button></div>
+          <div class="mbody"><div class="g2">
+            <div class="fg"><label>Country Name</label><input type="text" id="vc-name" placeholder="e.g. Malaysia"></div>
+            <div class="fg"><label>Flag Emoji</label><input type="text" id="vc-flag" placeholder="🇲🇾" maxlength="4"></div>
+            <div class="fg"><label>Visa Category</label><select id="vc-cat"><option value="evisa">⚡ eVisa (Online)</option><option value="sticker">🏷 Sticker (Embassy)</option></select></div>
+            <div class="fg"><label>Region</label><select id="vc-region"><option>Africa</option><option>Middle East</option><option>Europe</option><option>Asia</option><option>Americas</option><option>Oceania</option></select></div>
+            <div class="fg"><label>Visa Fee Amount</label><input type="number" id="vc-feeamt" placeholder="50"></div>
+            <div class="fg"><label>Fee Currency</label><select id="vc-feecur"><option value="USD">🇺🇸 USD</option><option value="EUR">🇪🇺 EUR</option><option value="ETB">🇪🇹 ETB</option><option value="GBP">🇬🇧 GBP</option><option value="OTHER">Other</option></select></div>
+            <div class="fg"><label>Agency Service Fee (ETB)</label><input type="number" id="vc-svc" placeholder="500"></div>
+            <div class="fg"><label>Processing Time</label><input type="text" id="vc-proc" placeholder="e.g. 3–5 business days"></div>
+            <div class="fg"><label>Validity</label><input type="text" id="vc-valid" placeholder="e.g. 30 days, 90 days"></div>
+            <div class="fg"><label>Entry Types Available</label><input type="text" id="vc-entries" placeholder="Single, Double, Multiple"></div>
+            <div class="fg"><label>Embassy in Addis Ababa</label><input type="text" id="vc-embassy" placeholder="Address or N/A"></div>
+            <div class="fg"><label>Appointment Required?</label><select id="vc-appt"><option value="yes">Yes — appointment needed</option><option value="no">No — walk-in or online only</option></select></div>
+            <div class="fg"><label>Apply Website</label><input type="text" id="vc-website" placeholder="e.g. evisa.gov.et"></div>
+            <div class="fg full"><label>Required Documents (one per line)</label><textarea id="vc-reqs" rows="6" placeholder="Valid passport (6+ months validity)&#10;Passport-size photo (white background)&#10;Return/onward ticket&#10;Hotel booking confirmation&#10;Bank statement (last 3 months)&#10;Travel insurance"></textarea></div>
+            <div class="fg full"><label>Agent Notes</label><textarea id="vc-notes" placeholder="Processing tips, common issues, embassy contact..."></textarea></div>
+          </div></div>
+          <div class="mfoot">
+            <button class="btn btn-ghost" onclick="closeM('vAddCountryModal')">Cancel</button>
+            <button class="btn btn-gold" id="vCtryModalSaveBtn" onclick="vSaveCountry()">💾 Save Country</button>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════
+           PART 2 — HOTELS
+      ═══════════════════════════════════ -->
+      <div class="page" id="pg-hotels">
+        <div class="ph">
+          <div class="ph-l"><h2>🏨 Hotels & Apartments</h2><p>Partner hotels &amp; apartments, budget search, bookings, check-in/out with PDF confirmation tickets</p></div>
+          <div class="ph-r">
+            <button class="btn btn-gold" onclick="openM('hotelRegModal')">+ Register Hotel</button>
+            <button class="btn btn-navy" onclick="openHotelBook()">📅 New Booking</button>
+          </div>
+        </div>
+        <!-- Budget Search -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>🔍</span><h3>Hotel Budget Search</h3></div></div>
+          <div class="pb">
+            <div class="g3">
+              <div class="fg"><label>Max Budget (ETB / night)</label><input type="number" id="hBudget" placeholder="e.g. 2500" oninput="renderHotels()"></div>
+              <div class="fg"><label>Room Type Filter</label>
+                <select id="hRoomFilter" onchange="renderHotels()">
+                  <option value="">All Room Types</option>
+                  <option value="single">Single Room</option>
+                  <option value="double">Double Room</option>
+                  <option value="suite">Suite</option>
+                </select>
+              </div>
+              <div class="fg"><label>Search by Name / Location</label><input type="text" id="hSearch" placeholder="Hotel name or location..." oninput="renderHotels()"></div>
+            </div>
+            <div id="hBudgetNote" style="margin-top:8px;font-size:11px;color:var(--muted);"></div>
+          </div>
+        </div>
+        <!-- Stats -->
+        <div class="sg c4" id="hotelStats"></div>
+        <!-- Hotels Table -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>🏨</span><h3>Registered Hotels &amp; Apartments</h3></div></div>
+          <div class="pb"><div class="twrap" id="hotelsTable"></div></div>
+        </div>
+        <!-- Bookings -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>📅</span><h3>Hotel Bookings</h3></div>
+            <div style="display:flex;gap:7px;">
+              <button class="btn btn-sm btn-ghost" onclick="filterHotelBooks('')">All</button>
+              <button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none;" onclick="filterHotelBooks('pending')">Pending</button>
+              <button class="btn btn-sm btn-green" onclick="filterHotelBooks('checked-in')">Checked In</button>
+              <button class="btn btn-sm btn-ghost" onclick="filterHotelBooks('checked-out')">Checked Out</button>
+            </div>
+          </div>
+          <div class="pb"><div class="twrap" id="hotelBooksTable"></div></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════
+           PART 2 — TAXI
+      ═══════════════════════════════════ -->
+      <div class="page" id="pg-taxi">
+        <div class="ph">
+          <div class="ph-l"><h2>🚖 Taxi &amp; Transport</h2><p>Driver registration, order management, assigned drivers with photo, PDF tickets</p></div>
+          <div class="ph-r">
+            <button class="btn btn-gold" onclick="openM('taxiRegModal')">+ Register Driver</button>
+            <button class="btn btn-navy" onclick="openM('taxiOrderModal')">🚖 New Taxi Order</button>
+          </div>
+        </div>
+        <!-- Pricing Board -->
+        <div style="background:linear-gradient(135deg,#060d3a,#1a2b8c);border-radius:14px;padding:18px 22px;margin-bottom:18px;">
+          <div style="font-size:10px;font-weight:800;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;">📋 Fixed Pricing Schedule</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+            <div style="background:rgba(255,255,255,.08);border-radius:10px;padding:14px;text-align:center;border:1px solid rgba(255,255,255,.1);">
+              <div style="font-size:22px;margin-bottom:5px;">🚖</div>
+              <div style="font-size:10px;font-weight:800;color:#fff;">Local Trip</div>
+              <div style="font-family:'DM Mono',monospace;color:var(--gold);font-size:16px;font-weight:700;margin-top:5px;">450 ETB</div>
+              <div style="font-size:9px;color:rgba(255,255,255,.4);margin-top:3px;">Per trip</div>
+            </div>
+            <div style="background:rgba(255,255,255,.08);border-radius:10px;padding:14px;text-align:center;border:1px solid rgba(255,255,255,.1);">
+              <div style="font-size:22px;margin-bottom:5px;">✈️</div>
+              <div style="font-size:10px;font-weight:800;color:#fff;">Airport (Intl)</div>
+              <div style="font-family:'DM Mono',monospace;color:var(--gold);font-size:16px;font-weight:700;margin-top:5px;">800 ETB</div>
+              <div style="font-size:9px;color:rgba(255,255,255,.4);margin-top:3px;">Pickup/Dropoff</div>
+            </div>
+            <div style="background:rgba(255,255,255,.08);border-radius:10px;padding:14px;text-align:center;border:1px solid rgba(255,255,255,.1);">
+              <div style="font-size:22px;margin-bottom:5px;">🔄</div>
+              <div style="font-size:10px;font-weight:800;color:#fff;">Local In &amp; Out</div>
+              <div style="font-family:'DM Mono',monospace;color:var(--gold);font-size:16px;font-weight:700;margin-top:5px;">500 ETB</div>
+              <div style="font-size:9px;color:rgba(255,255,255,.4);margin-top:3px;">Return included</div>
+            </div>
+            <div style="background:rgba(255,255,255,.08);border-radius:10px;padding:14px;text-align:center;border:1px solid rgba(255,255,255,.1);">
+              <div style="font-size:22px;margin-bottom:5px;">🏥</div>
+              <div style="font-size:10px;font-weight:800;color:#fff;">Appointment</div>
+              <div style="font-family:'DM Mono',monospace;color:var(--gold);font-size:16px;font-weight:700;margin-top:5px;">500 ETB</div>
+              <div style="font-size:9px;color:rgba(255,255,255,.4);margin-top:3px;">Embassy/Hospital</div>
+            </div>
+          </div>
+        </div>
+        <!-- Stats -->
+        <div class="sg c4" id="taxiStats"></div>
+        <!-- Drivers -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>🚖</span><h3>Registered Drivers</h3></div></div>
+          <div class="pb"><div class="twrap" id="taxiDriversTable"></div></div>
+        </div>
+        <!-- Orders -->
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>📋</span><h3>Taxi Orders</h3></div>
+            <div style="display:flex;gap:7px;">
+              <button class="btn btn-sm btn-ghost" onclick="filterTaxiOrders('')">All</button>
+              <button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none;" onclick="filterTaxiOrders('pending')">Pending</button>
+              <button class="btn btn-sm btn-green" onclick="filterTaxiOrders('confirmed')">Confirmed</button>
+              <button class="btn btn-sm btn-ghost" onclick="filterTaxiOrders('completed')">Completed</button>
+            </div>
+          </div>
+          <div class="pb"><div class="twrap" id="taxiOrdersTable"></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ POST GENERATOR ═══ -->
+      <div class="page" id="pg-postgen">
+        <div class="ph">
+          <div class="ph-l"><h2>📢 Quick Post Generator</h2><p>Generate branded post cards for any service — share via WhatsApp or Telegram instantly</p></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div>
+            <div class="panel">
+              <div class="ph2"><div class="ph2l"><span>📝</span><h3>Post Details</h3></div></div>
+              <div class="pb">
+                <div class="fg" style="margin-bottom:12px;"><label>Service Type</label>
+                  <select id="pg-type" onchange="pgPreview()">
+                    <option value="flight">✈️ Flight Ticket Needed</option>
+                    <option value="hotel">🏨 Hotel Room Available</option>
+                    <option value="taxi">🚖 Taxi Driver Needed</option>
+                    <option value="tour">🌍 Tour Package</option>
+                    <option value="visa">🛂 Visa Assistance</option>
+                    <option value="hospital">🏥 Hospital Appointment</option>
+                    <option value="translator">🗣️ Translator Needed</option>
+                    <option value="doc">📜 Document Request</option>
+                    <option value="general">📋 General Request</option>
+                  </select>
+                </div>
+                <div class="fg" style="margin-bottom:12px;"><label>Reference #</label><input type="text" id="pg-ref" placeholder="Auto-generated or type one" oninput="pgPreview()"></div>
+                <div class="fg" style="margin-bottom:12px;"><label>Title / Headline</label><input type="text" id="pg-title" placeholder="e.g. DRIVER NEEDED — Airport Run" oninput="pgPreview()"></div>
+                <div class="fg" style="margin-bottom:12px;"><label>Key Details</label><textarea id="pg-details" rows="4" placeholder="e.g. Pickup: Bole Airport&#10;Destination: Piassa&#10;Date: 12 May 2026&#10;Time: 14:00&#10;Vehicle: Sedan" oninput="pgPreview()"></textarea></div>
+                <div class="fg" style="margin-bottom:12px;"><label>Urgency / Tag</label>
+                  <select id="pg-urgency" onchange="pgPreview()">
+                    <option value="NORMAL">Normal</option>
+                    <option value="URGENT">🔴 URGENT</option>
+                    <option value="EXPRESS">⚡ EXPRESS</option>
+                    <option value="VIP">⭐ VIP</option>
+                  </select>
+                </div>
+                <div class="fg" style="margin-bottom:14px;"><label>Agent Contact</label><input type="text" id="pg-contact" placeholder="+251 935 553 000" oninput="pgPreview()"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-gold" onclick="pgExportPNG()">🖼 Export PNG</button>
+                  <button class="btn btn-green" onclick="pgShareWA()">📲 Share WhatsApp</button>
+                  <button class="btn btn-ghost btn-sm" onclick="pgReset()">↺ Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:0 0 9px;display:flex;align-items:center;gap:7px;">
+              <span style="width:3px;height:14px;background:var(--gold);border-radius:2px;display:block;"></span> Live Post Preview
+            </div>
+            <div id="pgPreviewWrap"></div>
+            <div style="margin-top:12px;" id="pgRecentPosts">
+              <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Recent Posts</div>
+              <div id="pgPostsList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ COMPANIES ═══ -->
+      <div class="page" id="pg-companies">
+        <div class="ph">
+          <div class="ph-l"><h2>🏢 Company Agreements</h2><p>Registered partner companies — for document processing, hospital referrals, and service assignments</p></div>
+          <div class="ph-r"><button class="btn btn-gold" onclick="openCompanyModal()">+ Add Company</button></div>
+        </div>
+        <div class="sg c4" id="compStats"></div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="filterCompanies('')">All</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterCompanies('document')">📜 Document</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterCompanies('hospital')">🏥 Hospital</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterCompanies('visa')">🛂 Visa</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterCompanies('translation')">🗣️ Translation</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterCompanies('other')">📋 Other</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="companiesGrid"></div>
+      </div>
+
+      <!-- ═══ QUICK REPLIES ═══ -->
+      <div class="page" id="pg-quickreply">
+        <div class="ph"><div class="ph-l"><h2>💬 Quick Reply Templates</h2><p>Instant WhatsApp-ready customer responses — auto-fills name, price, ref code</p></div>
+          <div class="ph-r"><button class="btn btn-gold" onclick="openQRModal()">+ Add Template</button></div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px;" id="qrFilterBtns">
+          <button class="btn btn-navy btn-sm" onclick="qrFilter('')">All</button>
+          <button class="btn btn-ghost btn-sm" onclick="qrFilter('flight')">✈️ Flights</button>
+          <button class="btn btn-ghost btn-sm" onclick="qrFilter('hotel')">🏨 Hotels</button>
+          <button class="btn btn-ghost btn-sm" onclick="qrFilter('taxi')">🚖 Taxi</button>
+          <button class="btn btn-ghost btn-sm" onclick="qrFilter('tour')">🌍 Tours</button>
+          <button class="btn btn-ghost btn-sm" onclick="qrFilter('visa')">🛂 Visa</button>
+          <button class="btn btn-ghost btn-sm" onclick="qrFilter('hospital')">🏥 Hospital</button>
+          <button class="btn btn-ghost btn-sm" onclick="qrFilter('translator')">🗣️ Translators</button>
+          <button class="btn btn-ghost btn-sm" onclick="qrFilter('document')">📜 Documents</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;" id="qrGrid"></div>
+      </div>
+
+      <!-- ═══ PARTNER AGENTS ═══ -->
+      <div class="page" id="pg-partners">
+        <div class="ph"><div class="ph-l"><h2>🤝 Partner Travel Agents</h2><p>Collaborate with other agencies — share and receive service requests</p></div>
+          <div class="ph-r"><button class="btn btn-gold" onclick="openPartnerModal()">+ Add Partner</button></div>
+        </div>
+        <div class="sg c4" id="partnerStats"></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;" id="partnersGrid"></div>
+        <div class="panel">
+          <div class="ph2"><div class="ph2l"><span>🔄</span><h3>Collaboration Requests</h3></div>
+            <div><button class="btn btn-gold btn-sm" onclick="openCollabModal()">+ New Request</button></div>
+          </div>
+          <div class="pb"><div id="collabTable"></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ VIP PACKAGE BUILDER ═══ -->
+      <div class="page" id="pg-vipbuilder">
+        <div class="ph"><div class="ph-l"><h2>⭐ VIP Package Builder</h2><p>Build comprehensive multi-service packages for premium clients</p></div></div>
+        <div style="display:grid;grid-template-columns:1fr 380px;gap:20px;">
+          <div>
+            <div class="panel">
+              <div class="ph2"><div class="ph2l"><span>👤</span><h3>Client & Package Details</h3></div></div>
+              <div class="pb">
+                <div class="g2">
+                  <div class="fg full"><label>Select Client</label>
+                    <select id="vip-client" onchange="vipFillClient(this.value)"><option value="">Select from database or type below...</option></select>
+                  </div>
+                  <div class="fg"><label>Client Name</label><input type="text" id="vip-name" placeholder="Full name"></div>
+                  <div class="fg"><label>Phone</label><input type="text" id="vip-phone" placeholder="+251..."></div>
+                  <div class="fg"><label>Package Title</label><input type="text" id="vip-title" placeholder="e.g. Dubai Full Package — 7 Days" oninput="vipUpdatePreview()"></div>
+                  <div class="fg"><label>Currency</label>
+                    <select id="vip-cur" onchange="vipUpdatePreview()"><option value="USD">USD $</option><option value="ETB">ETB</option></select>
+                  </div>
+                </div>
+                <div style="margin-top:14px;">
+                  <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:8px;"><span style="width:3px;height:14px;background:var(--gold);border-radius:2px;display:block;"></span>Services Included</div>
+                  <div id="vipServicesWrap"></div>
+                  <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="vipAddService()">+ Add Service</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:0 0 9px;">Live Package Preview</div>
+            <div id="vipPreview"></div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn btn-gold" onclick="vipExportPDF()">🖨 Export PDF</button>
+              <button class="btn btn-green" onclick="vipSendWA()">📲 WhatsApp Client</button>
+              <button class="btn btn-navy" onclick="vipSavePackage()">💾 Save Package</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:16px;">
+          <div class="ph2"><div class="ph2l"><span>📦</span><h3>Saved VIP Packages</h3></div></div>
+          <div class="pb"><div id="vipPackagesList"></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ ANALYTICS ═══ -->
+      <div class="page" id="pg-analytics">
+        <div class="ph"><div class="ph-l"><h2>📊 Smart Analytics</h2><p>Revenue trends, top clients, service breakdown, agent performance</p></div>
+          <div class="ph-r"><button class="btn btn-ghost btn-sm" onclick="renderAnalytics()">↺ Refresh</button></div>
+        </div>
+        <div class="sg c4" id="analyticsStats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+          <div class="panel"><div class="ph2"><div class="ph2l"><span>🏆</span><h3>Top Clients</h3></div></div><div class="pb"><div id="topClients"></div></div></div>
+          <div class="panel"><div class="ph2"><div class="ph2l"><span>📈</span><h3>Revenue by Service</h3></div></div><div class="pb"><div id="revenueByService"></div></div></div>
+          <div class="panel"><div class="ph2"><div class="ph2l"><span>👤</span><h3>Agent Performance</h3></div></div><div class="pb"><div id="agentPerformance"></div></div></div>
+          <div class="panel"><div class="ph2"><div class="ph2l"><span>🔄</span><h3>Repeat Customers</h3></div></div><div class="pb"><div id="repeatCustomers"></div></div></div>
+        </div>
+        <div class="panel" style="margin-top:16px;"><div class="ph2"><div class="ph2l"><span>📅</span><h3>Monthly Revenue Trend</h3></div></div><div class="pb"><div id="monthlyTrend"></div></div></div>
+      </div>
+
+      <!-- ═══ AGREEMENTS ═══ -->
+      <div class="page" id="pg-agreements">
+        <div class="ph"><div class="ph-l"><h2>📝 Digital Agreements & Contracts</h2><p>Generate, sign, stamp and track all service agreements</p></div>
+          <div class="ph-r"><button class="btn btn-gold" onclick="openAgreementModal()">+ New Agreement</button></div>
+        </div>
+        <div class="sg c4" id="agreementStats"></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
+          <button class="btn btn-navy btn-sm" onclick="filterAgreements('')">All</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterAgreements('customer')">👤 Customer</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterAgreements('partner')">🤝 Partner</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterAgreements('hospital')">🏥 Hospital</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterAgreements('translator')">🗣️ Translator</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterAgreements('travel')">✈️ Travel</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterAgreements('logistics')">📦 Logistics</button>
+        </div>
+        <div id="agreementsTable"></div>
+      </div>
+
+      <!-- ═══ AFRO TRIP EXPRESS SHOWCASE ═══ -->
+      <div class="page" id="pg-collectors">
+        <div class="ph">
+          <div class="ph-l"><h2>🌟 Afro Trip Express — Company Showcase</h2><p>Professional one-page company profile — share with partners, clients and companies</p></div>
+          <div class="ph-r">
+            <button class="btn btn-navy" onclick="showcasePDF()">🖨 Download Brochure PDF</button>
+          </div>
+        </div>
+        <!-- LIVE PREVIEW OF THE SHOWCASE -->
+        <div style="background:linear-gradient(135deg,#060d3a,#1a2b8c);border-radius:18px;padding:28px 32px;margin-bottom:20px;position:relative;overflow:hidden;">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(245,166,35,.12),transparent 55%),radial-gradient(circle at 15% 80%,rgba(45,69,192,.18),transparent 50%);"></div>
+          <div style="position:relative;z-index:1;">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px;">
+              <img class="ate-logo-img" src="" style="height:56px;border-radius:10px;">
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:#fff;">Afro Trip Express</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.12em;margin-top:3px;">Your Complete Travel & Document Service Partner</div>
+              </div>
+            </div>
+            <div style="height:3px;background:linear-gradient(90deg,#f5a623,#fbbf24);border-radius:2px;margin-bottom:20px;"></div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;" id="serviceShowcase"></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;">
+              <div style="background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;">
+                <div style="font-size:9px;font-weight:800;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">📞 Phone</div>
+                <div style="font-family:'DM Mono',monospace;color:#fff;font-size:13px;font-weight:700;">+251 935 553 000</div>
+              </div>
+              <div style="background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;">
+                <div style="font-size:9px;font-weight:800;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">✉️ Email</div>
+                <div style="font-size:11px;color:#fff;font-weight:700;">traveldeskafrotripexpress@gmail.com</div>
+              </div>
+              <div style="background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;">
+                <div style="font-size:9px;font-weight:800;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">📍 Location</div>
+                <div style="font-size:13px;color:#fff;font-weight:700;">Addis Ababa, Ethiopia</div>
+              </div>
+            </div>
+            <div style="background:rgba(245,166,35,.15);border:1.5px solid rgba(245,166,35,.4);border-radius:10px;padding:12px 16px;font-size:11px;color:rgba(255,255,255,.8);line-height:1.7;">
+              🏆 <strong style="color:#f5a623;">Why Choose Afro Trip Express?</strong> — We are a fully integrated travel, visa, medical, logistics and document management agency based in Addis Ababa. We provide end-to-end service from initial inquiry through to completion. Our team of trained agents handles everything so our clients and partners can focus on what matters most.
+            </div>
+          </div>
+        </div>
+        <div id="serviceShowcase2" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;"></div>
+      </div>
+
+      <!-- ═══ DAILY TRACKING ═══ -->
+      <div class="page" id="pg-dailytracking">
+        <div class="ph"><div class="ph-l"><h2>📅 Daily Customer Tracking</h2><p>Airport schedules, embassy appointments, visa deadlines — real-time daily operations</p></div>
+          <div class="ph-r">
+            <button class="btn btn-purple btn-sm" onclick="dtExportPDF()">📄 Tracking PDF</button>
+            <button class="btn btn-navy btn-sm" onclick="staffActivityPDF()">👥 Staff Activity PDF</button>
+            <button class="btn btn-ghost btn-sm" onclick="dtExportExcel()">📊 Export Excel</button>
+            <button class="btn btn-gold" onclick="openDTModal()">+ Add Tracking</button>
+          </div>
+        </div>
+        <div class="sg c4" id="dtStats"></div>
+        <!-- Today's Summary Banner -->
+        <div style="background:linear-gradient(135deg,#060d3a,#1a2b8c);border-radius:14px;padding:18px 22px;margin-bottom:16px;color:#fff;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:10px;font-weight:800;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.1em;">Today's Operations</div>
+            <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-top:4px;" id="dtTodayDate"></div>
+          </div>
+          <div style="display:flex;gap:16px;" id="dtTodayBadges"></div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
+          <button class="btn btn-navy btn-sm" onclick="dtFilter('')">All</button>
+          <button class="btn btn-ghost btn-sm" onclick="dtFilter('flight')">✈️ Airport</button>
+          <button class="btn btn-ghost btn-sm" onclick="dtFilter('embassy')">🏛️ Embassy</button>
+          <button class="btn btn-ghost btn-sm" onclick="dtFilter('visa')">🛂 Visa</button>
+          <button class="btn btn-ghost btn-sm" onclick="dtFilter('hospital')">🏥 Medical</button>
+          <button class="btn btn-ghost btn-sm" onclick="dtFilter('hotel')">🏨 Hotel</button>
+          <button class="btn btn-ghost btn-sm" onclick="dtFilter('other')">📋 Other</button>
+        </div>
+        <div id="dtTable"></div>
+        <!-- Staff Report Section -->
+        <div class="panel" style="margin-top:16px;">
+          <div class="ph2"><div class="ph2l"><span>📋</span><h3>Staff Activity Report</h3></div>
+            <button class="btn btn-gold btn-sm" onclick="openStaffReportModal()">+ Log Activity</button>
+          </div>
+          <div class="pb"><div id="staffReports"></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ COMMISSIONS ═══ -->
+      <div class="page" id="pg-commissions">
+        <div class="ph">
+          <div class="ph-l"><h2>💰 Commissions & Broker Fees</h2><p>Track all external brokers, agents and referrers who bring clients — daily auto-report</p></div>
+          <div class="ph-r">
+            <button class="btn btn-ghost btn-sm" onclick="commDailyPDF()">📄 Daily Report</button>
+            <button class="btn btn-gold" onclick="openCommModal()">+ Add Commission</button>
+          </div>
+        </div>
+        <div class="sg c4" id="commStats"></div>
+        <!-- Broker register -->
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="btn btn-navy btn-sm" onclick="commFilter('')">All</button>
+          <button class="btn btn-ghost btn-sm" onclick="commFilter('pending')">⏳ Pending</button>
+          <button class="btn btn-ghost btn-sm" onclick="commFilter('paid')">✅ Paid</button>
+          <button class="btn btn-ghost btn-sm" onclick="commFilter('cancelled')">❌ Cancelled</button>
+        </div>
+        <div id="commissionsTable"></div>
+      </div>
+
+      <!-- ═══ TEAM NOTIFY ═══ -->
+      <div class="page" id="pg-notify">
+        <div class="ph">
+          <div class="ph-l"><h2>📲 Team Quick Notify</h2><p>Send instant WhatsApp messages to any staff member or the whole team</p></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="panel">
+            <div class="ph2"><div class="ph2l"><span>📲</span><h3>Send Notification</h3></div></div>
+            <div class="pb">
+              <div class="fg" style="margin-bottom:12px;"><label>Send To</label>
+                <select id="notify-to">
+                  <option value="all">📢 All Team (Group)</option>
+                  <option value="ahmedkader">👤 Ahmed Kader Muhumed (Owner)</option>
+                  <option value="MOHAMEDNUUR">👤 Mohamed Nuur (Operations)</option>
+                  <option value="UBAH">👤 Ubah Mustafe (Visa)</option>
+                  <option value="SACDIAALI">👤 Sacdia Ali (Hospitality)</option>
+                  <option value="ANSAARIHASEN">👤 Ansaari Hasen (Transport)</option>
+                </select>
+              </div>
+              <div class="fg" style="margin-bottom:12px;"><label>Message Type</label>
+                <select id="notify-type" onchange="notifyFillTemplate()">
+                  <option value="custom">✏️ Custom Message</option>
+                  <option value="neworder">📋 New Order Assigned</option>
+                  <option value="urgent">🚨 Urgent — Action Required</option>
+                  <option value="payment">💰 Payment Received</option>
+                  <option value="followup">🔄 Follow Up Needed</option>
+                  <option value="reminder">⏰ Reminder</option>
+                  <option value="approved">✅ Approved / Confirmed</option>
+                  <option value="meeting">📅 Team Meeting</option>
+                </select>
+              </div>
+              <div class="fg" style="margin-bottom:12px;"><label>Message</label>
+                <textarea id="notify-msg" rows="5" placeholder="Type your message here..."></textarea>
+              </div>
+              <div class="fg" style="margin-bottom:14px;"><label>Reference # (optional)</label>
+                <input type="text" id="notify-ref" placeholder="e.g. ATE-HOT-0001">
+              </div>
+              <button class="btn btn-green" style="width:100%;" onclick="notifySend()">📲 Open WhatsApp & Send</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">📋 Staff Quick Contacts</div>
+            <div id="staffContactCards"></div>
+            <div style="margin-top:16px;" class="panel">
+              <div class="ph2"><div class="ph2l"><span>📞</span><h3>Staff Phone Numbers</h3></div>
+                <button class="btn btn-ghost btn-sm" onclick="go('agents')">Edit →</button>
+              </div>
+              <div class="pb" id="staffPhoneList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<!-- ═══ MODALS ═══ -->
+<!-- ═══ HOTEL REGISTER MODAL (Updated with photos) ═══ -->
+<div class="moverlay" id="hotelRegModal">
+  <div class="modal wide">
+    <div class="mhdr"><h3 id="hotelRegTitle">🏨 Register Hotel Partner</h3><button class="mclose" onclick="closeM('hotelRegModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg full"><label>Hotel Name</label><input type="text" id="hr-name" placeholder="e.g. Bole International Hotel"></div>
+        <div class="fg"><label>Location / Address</label><input type="text" id="hr-loc" placeholder="Near Bole Airport, Addis Ababa"></div>
+        <div class="fg"><label>Phone</label><input type="text" id="hr-phone" placeholder="+251 ..."></div>
+        <div class="fg"><label>Contact Person / Manager</label><input type="text" id="hr-contact" placeholder="Manager name"></div>
+        <div class="fg"><label>Single Room (ETB / night)</label><input type="number" id="hr-single" placeholder="1500"></div>
+        <div class="fg"><label>Double Room (ETB / night)</label><input type="number" id="hr-double" placeholder="2500"></div>
+        <div class="fg"><label>Suite (ETB / night)</label><input type="number" id="hr-suite" placeholder="4000"></div>
+        <div class="fg"><label>Total Rooms</label><input type="number" id="hr-rooms" placeholder="20"></div>
+        <div class="fg full"><label>Agreement Notes / Special Terms</label><textarea id="hr-notes" placeholder="Special agreement terms, check-in policies..."></textarea></div>
+        <div class="fg full">
+          <label>Hotel Photos (up to 5 photos)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('hrPhotoInput').click()">📷 Add Photos</button>
+            <span style="font-size:10px;color:var(--muted);">Stored locally — shows in hotel card</span>
+          </div>
+          <input type="file" id="hrPhotoInput" accept="image/*" multiple style="display:none;" onchange="hrLoadPhotos(this)">
+          <div id="hrPhotoPreviews" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('hotelRegModal')">Cancel</button><button class="btn btn-gold" onclick="saveHotel()">💾 Save Hotel</button></div>
+  </div>
+</div>
+
+<!-- ═══ HOTEL BOOKING MODAL ═══ -->
+<div class="moverlay" id="hotelBookModal">
+  <div class="modal">
+    <div class="mhdr"><h3>📅 New Hotel Booking</h3><button class="mclose" onclick="closeM('hotelBookModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg full"><label>Client / Guest Name</label><input type="text" id="hb-client" placeholder="Customer full name"></div>
+        <div class="fg"><label>Hotel</label><select id="hb-hotel" onchange="calcHotelTotal()"><option value="">Select hotel...</option></select></div>
+        <div class="fg"><label>Room Type</label><select id="hb-room" onchange="calcHotelTotal()"><option value="single">Single Room</option><option value="double">Double Room</option><option value="suite">Suite</option></select></div>
+        <div class="fg"><label>Room Number</label><input type="text" id="hb-roomnum" placeholder="e.g. 101, 204, 305"></div>
+        <div class="fg"><label>Payment Currency</label><select id="hb-cur" onchange="calcHotelTotal()"><option value="ETB">🇪🇹 ETB</option><option value="USD">🇺🇸 USD</option></select></div>
+        <div class="fg"><label>Check-in Date</label><input type="date" id="hb-checkin" oninput="calcHotelNights()"></div>
+        <div class="fg"><label>Check-out Date</label><input type="date" id="hb-checkout" oninput="calcHotelNights()"></div>
+        <div class="fg"><label>Number of Nights</label><input type="number" id="hb-nights" placeholder="3" oninput="calcHotelTotal()"></div>
+        <div class="fg"><label>Total Amount (ETB)</label><input type="number" id="hb-total" placeholder="Auto-calculated" readonly></div>
+        <div class="fg"><label>Passport / ID Number</label><input type="text" id="hb-passport" placeholder="Passport number"></div>
+        <div class="fg"><label>Payment Status</label><select id="hb-paystatus"><option value="pending">Pending</option><option value="paid">Paid</option><option value="partial">Partial Payment</option></select></div>
+        <div class="fg full"><label>Special Requests</label><textarea id="hb-notes" placeholder="Early check-in, room preferences, dietary needs..."></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('hotelBookModal')">Cancel</button><button class="btn btn-gold" onclick="saveHotelBook()">💾 Save Booking</button></div>
+  </div>
+</div>
+
+<!-- ═══ TAXI DRIVER REGISTER MODAL ═══ -->
+<div class="moverlay" id="taxiRegModal">
+  <div class="modal wide">
+    <div class="mhdr"><h3>🚖 Register Taxi Driver</h3><button class="mclose" onclick="closeM('taxiRegModal')">✕</button></div>
+    <div class="mbody">
+      <div style="background:var(--navy-xs);border:1.5px solid var(--navy);border-radius:9px;padding:11px 14px;margin-bottom:16px;font-size:11px;color:var(--navy);">
+        🔒 <strong>NDA Required:</strong> All drivers must sign a confidentiality agreement before being activated. They may only serve Afro Trip Express customers.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 160px;gap:16px;align-items:start;">
+        <div class="g2">
+          <div class="fg"><label>Full Name</label><input type="text" id="tx-name" placeholder="Driver full name"></div>
+          <div class="fg"><label>Phone Number</label><input type="text" id="tx-phone" placeholder="+251 ..."></div>
+          <div class="fg"><label>National ID Number</label><input type="text" id="tx-id" placeholder="ID number"></div>
+          <div class="fg"><label>License Plate</label><input type="text" id="tx-plate" placeholder="AA 12345"></div>
+          <div class="fg"><label>Vehicle Type</label><select id="tx-vtype"><option value="Sedan">Sedan</option><option value="Van">Van</option><option value="VIP SUV">VIP SUV</option><option value="Mini Bus">Mini Bus</option></select></div>
+          <div class="fg"><label>Car Model &amp; Year</label><input type="text" id="tx-car" placeholder="e.g. Toyota Corolla 2020"></div>
+          <div class="fg"><label>Car Color</label><input type="text" id="tx-color" placeholder="e.g. White"></div>
+
+          <div class="fg full"><label>Additional Notes</label><textarea id="tx-notes" placeholder="Any additional information about driver..."></textarea></div>
+        </div>
+        <!-- Driver Photo -->
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;">Driver Photo</div>
+          <div id="txPhotoPreview" style="width:140px;height:160px;border-radius:10px;border:2px dashed var(--border);background:var(--light);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;margin-bottom:8px;" onclick="document.getElementById('txPhotoInput').click()">
+            <div style="text-align:center;color:var(--muted);"><div style="font-size:28px;margin-bottom:6px;">📷</div><div style="font-size:10px;font-weight:700;">Click to upload</div><div style="font-size:9px;">2×2 or passport photo</div></div>
+          </div>
+          <input type="file" id="txPhotoInput" accept="image/*" style="display:none;" onchange="txLoadPhoto(this)">
+          <button class="btn btn-ghost btn-xs" style="width:140px;" onclick="txClearPhoto()">✕ Remove Photo</button>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('taxiRegModal')">Cancel</button><button class="btn btn-navy" onclick="printDriverId()" style="display:none;" id="txPrintIdBtn">🪪 Print ID Card</button><button class="btn btn-gold" onclick="saveTaxiDriver()">💾 Register Driver</button></div>
+  </div>
+</div>
+
+<!-- ═══ TAXI ORDER MODAL ═══ -->
+<div class="moverlay" id="taxiOrderModal">
+  <div class="modal">
+    <div class="mhdr"><h3>🚖 New Taxi Order</h3><button class="mclose" onclick="closeM('taxiOrderModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg full"><label>Customer Name</label><input type="text" id="to-client" placeholder="Customer full name"></div>
+        <div class="fg"><label>Customer Phone</label><input type="text" id="to-phone" placeholder="+251 ..."></div>
+        <div class="fg">
+          <label>Pickup Location</label>
+          <select id="to-pickup"><option value="">Select pickup place...</option></select>
+        </div>
+        <div class="fg">
+          <label>Destination</label>
+          <select id="to-dest"><option value="">Select destination...</option></select>
+        </div>
+        <div class="fg"><label>Service Type</label>
+          <select id="to-stype" onchange="autoTaxiPrice()">
+            <option value="Airport Transfer" data-price="800">Airport Transfer — 800 ETB</option>
+            <option value="Embassy Transfer" data-price="500">Embassy Transfer — 500 ETB</option>
+            <option value="Hospital Transfer" data-price="500">Hospital Transfer — 500 ETB</option>
+            <option value="Local Trip" data-price="450">Local Trip — 450 ETB</option>
+            <option value="Local In &amp; Out" data-price="500">Local In &amp; Out — 500 ETB</option>
+            <option value="VIP Transport" data-price="800">VIP Transport — 800 ETB</option>
+          </select>
+        </div>
+        <div class="fg"><label>Assign Driver</label><select id="to-driver"><option value="">Select driver...</option></select></div>
+        <div class="fg"><label>Trip Date</label><input type="date" id="to-date"></div>
+        <div class="fg"><label>Pickup Time</label><input type="time" id="to-time"></div>
+        <div class="fg"><label>Trip Type</label><select id="to-triptype"><option value="One-Way">One-Way</option><option value="Round Trip">Round Trip</option></select></div>
+        <div class="fg"><label>Payment Currency</label><select id="to-cur"><option value="ETB">🇪🇹 ETB</option><option value="USD">🇺🇸 USD</option></select></div>
+        <div class="fg"><label>Price</label><input type="number" id="to-price" placeholder="Auto-filled or enter manually"></div>
+        <div class="fg full"><label>Notes / Special Instructions</label><textarea id="to-notes" placeholder="Any special instructions for driver..."></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('taxiOrderModal')">Cancel</button><button class="btn btn-gold" onclick="saveTaxiOrder()">💾 Save Order</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="clientModal">
+  <div class="modal narrow">
+    <div class="mhdr"><h3>👤 Add Client</h3><button class="mclose" onclick="closeM('clientModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg"><label>Full Name</label><input type="text" id="cf-n" placeholder="Client full name"></div>
+        <div class="fg"><label>Phone</label><input type="text" id="cf-p" placeholder="+251 ..."></div>
+        <div class="fg"><label>Email</label><input type="email" id="cf-e" placeholder="email@example.com"></div>
+        <div class="fg"><label>Nationality</label><input type="text" id="cf-nat" placeholder="e.g. Ethiopian"></div>
+        <div class="fg"><label>Passport Number</label><input type="text" id="cf-ps" placeholder="Passport #"></div>
+        <div class="fg"><label>Date of Birth</label><input type="date" id="cf-dob"></div>
+        <div class="fg full"><label>Address</label><input type="text" id="cf-addr" placeholder="Client address"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('clientModal')">Cancel</button><button class="btn btn-gold" onclick="saveClient()">💾 Save</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="agentModal">
+  <div class="modal narrow">
+    <div class="mhdr"><h3>🔑 Add Agent</h3><button class="mclose" onclick="closeM('agentModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg full"><label>Full Name</label><input type="text" id="af-n" placeholder="Agent full name"></div>
+        <div class="fg"><label>Username</label><input type="text" id="af-u" placeholder="Login username"></div>
+        <div class="fg"><label>Password</label><input type="password" id="af-p" placeholder="Password"></div>
+        <div class="fg"><label>Phone</label><input type="text" id="af-ph" placeholder="+251 ..."></div>
+        <div class="fg"><label>Role</label><select id="af-r"><option value="agent">Agent</option><option value="admin">Admin</option><option value="supervisor">Supervisor</option></select></div>
+        <div class="fg"><label>Status</label><select id="af-s"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('agentModal')">Cancel</button><button class="btn btn-gold" onclick="saveAgent()">💾 Add Agent</button></div>
+  </div>
+</div>
+
+<!-- ═══ TOUR PACKAGE FORM ═══ -->
+<div class="moverlay" id="tourFormModal">
+  <div class="modal wide">
+    <div class="mhdr"><h3>🌍 Create Tour Package</h3><button class="mclose" onclick="closeM('tourFormModal')">✕</button></div>
+    <div class="mbody">
+      <div style="display:grid;grid-template-columns:1fr 170px;gap:16px;align-items:start;">
+        <div class="g2">
+          <div class="fg full"><label>Package Name</label><input type="text" id="tf-name" placeholder="e.g. Lalibela Cultural Heritage Tour"></div>
+          <div class="fg"><label>Category</label><select id="tf-cat"><option>Cultural</option><option>Historical</option><option>Nature</option><option>Adventure</option><option>Religious</option><option>City Tour</option></select></div>
+          <div class="fg"><label>Main Destination</label><input type="text" id="tf-dest" placeholder="e.g. Lalibela, Gondar, Axum"></div>
+          <div class="fg"><label>Duration</label><input type="text" id="tf-dur" placeholder="e.g. 3 Days / 2 Nights"></div>
+          <div class="fg"><label>Price per Person (USD)</label><input type="number" id="tf-pp" placeholder="250"></div>
+          <div class="fg"><label>Group Price (USD)</label><input type="number" id="tf-gp" placeholder="800"></div>
+          <div class="fg"><label>Total Seats Available</label><input type="number" id="tf-seats" placeholder="20" min="1"></div>
+          <div class="fg"><label>Max Group Size</label><input type="number" id="tf-max" placeholder="10"></div>
+          <div class="fg"><label>Season</label><select id="tf-season"><option value="all">All Year Round</option><option value="high">High Season Only</option><option value="low">Low Season Only</option></select></div>
+          <div class="fg"><label>Status</label><select id="tf-status"><option value="active">✅ Active</option><option value="soldout">🔴 Sold Out</option><option value="draft">📝 Draft</option></select></div>
+          <div class="fg full"><label>Services Included (comma separated)</label><input type="text" id="tf-services" placeholder="Hotel, Transport, Licensed Guide, Meals, Entry Fees"></div>
+          <div class="fg full"><label>Description</label><textarea id="tf-desc" placeholder="Describe the tour package in detail..."></textarea></div>
+        </div>
+        <!-- Photo Upload -->
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;">Package Photo</div>
+          <div id="tfPhotoPreview" onclick="document.getElementById('tfPhotoInput').click()" style="width:155px;height:130px;border-radius:10px;border:2px dashed var(--border);background:var(--light);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;margin-bottom:8px;">
+            <div style="text-align:center;color:var(--muted);"><div style="font-size:26px;margin-bottom:5px;">🖼</div><div style="font-size:10px;font-weight:700;">Click to upload</div><div style="font-size:9px;">Place photo</div></div>
+          </div>
+          <input type="file" id="tfPhotoInput" accept="image/*" style="display:none;" onchange="tfLoadPhoto(this)">
+          <button class="btn btn-ghost btn-xs" style="width:155px;margin-bottom:6px;" onclick="tfClearPhoto()">✕ Remove</button>
+          <div style="font-size:9px;color:var(--muted);line-height:1.6;">Recommended: landscape photo of the destination. JPG/PNG, max 2MB.</div>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('tourFormModal')">Cancel</button><button class="btn btn-gold" onclick="saveTour()">💾 Save Package</button></div>
+  </div>
+</div>
+
+<!-- ═══ PLACE FORM ═══ -->
+<div class="moverlay" id="placeFormModal">
+  <div class="modal narrow">
+    <div class="mhdr"><h3>📍 Add Tourist Place</h3><button class="mclose" onclick="closeM('placeFormModal')">✕</button></div>
+    <div class="mbody"><div class="g2">
+      <div class="fg full"><label>Place Name</label><input type="text" id="pf-name" placeholder="e.g. Lalibela Rock-Hewn Churches"></div>
+      <div class="fg"><label>Category</label><select id="pf-cat"><option>Historical</option><option>Religious</option><option>Nature</option><option>Adventure</option><option>Cultural</option><option>City</option></select></div>
+      <div class="fg"><label>Region / Location</label><input type="text" id="pf-loc" placeholder="e.g. Amhara Region, North Ethiopia"></div>
+      <div class="fg"><label>Entry Fee (USD)</label><input type="number" id="pf-fee" placeholder="15"></div>
+      <div class="fg full"><label>Highlights</label><input type="text" id="pf-hl" placeholder="UNESCO, Rock-hewn, 12th century, Christian heritage..."></div>
+      <div class="fg full"><label>Description</label><textarea id="pf-desc" placeholder="Describe this destination..."></textarea></div>
+    </div></div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('placeFormModal')">Cancel</button><button class="btn btn-gold" onclick="savePlace()">💾 Save Place</button></div>
+  </div>
+</div>
+
+<!-- ═══ TOUR BOOKING ═══ -->
+<div class="moverlay" id="tourBookModal">
+  <div class="modal">
+    <div class="mhdr"><h3>📅 Book Tour Package</h3><button class="mclose" onclick="closeM('tourBookModal')">✕</button></div>
+    <div class="mbody"><div class="g2">
+      <div class="fg full"><label>Client Name</label><input type="text" id="tb-client" placeholder="Customer name"></div>
+      <div class="fg"><label>Phone</label><input type="text" id="tb-phone" placeholder="+251 ..."></div>
+      <div class="fg"><label>Nationality</label><input type="text" id="tb-nat" placeholder="e.g. Ethiopian, American..."></div>
+      <div class="fg"><label>Tour Package</label><select id="tb-tour" onchange="calcTourTotal()"><option value="">Select package...</option></select></div>
+      <div class="fg"><label>Travel Date</label><input type="date" id="tb-date"></div>
+      <div class="fg"><label>Group Size</label><input type="number" id="tb-group" placeholder="2" value="1" oninput="calcTourTotal()"></div>
+      <div class="fg"><label>Total Price (USD)</label><input type="number" id="tb-total" readonly placeholder="Auto-calculated"></div>
+      <div class="fg"><label>Payment Status</label><select id="tb-pay"><option value="pending">Pending</option><option value="deposit">Deposit Paid</option><option value="paid">Fully Paid</option></select></div>
+      <div class="fg full"><label>Special Requests</label><textarea id="tb-notes" placeholder="Special needs, accessibility, dietary..."></textarea></div>
+    </div></div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('tourBookModal')">Cancel</button><button class="btn btn-gold" onclick="saveTourBook()">💾 Save Booking</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══ COMPANY MODAL ═══ -->
+<div class="moverlay" id="companyModal">
+  <div class="modal">
+    <div class="mhdr"><h3 id="compModalTitle">🏢 Add Company Agreement</h3><button class="mclose" onclick="closeM('companyModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg full"><label>Company Name</label><input type="text" id="cm-name" placeholder="e.g. Ethiopian Document Services PLC"></div>
+        <div class="fg"><label>Contact Person</label><input type="text" id="cm-contact" placeholder="Contact full name"></div>
+        <div class="fg"><label>Phone</label><input type="text" id="cm-phone" placeholder="+251 ..."></div>
+        <div class="fg"><label>Email</label><input type="email" id="cm-email" placeholder="company@email.com"></div>
+        <div class="fg"><label>Service Category</label>
+          <select id="cm-cat">
+            <option value="document">📜 Document Processing</option>
+            <option value="hospital">🏥 Hospital / Medical</option>
+            <option value="visa">🛂 Visa Services</option>
+            <option value="translation">🗣️ Translation</option>
+            <option value="hotel">🏨 Hotel Partner</option>
+            <option value="transport">🚖 Transport</option>
+            <option value="tour">🌍 Tour Operator</option>
+            <option value="other">📋 Other</option>
+          </select>
+        </div>
+        <div class="fg"><label>Agreement Type</label>
+          <select id="cm-agree">
+            <option value="commission">Commission-based</option>
+            <option value="fixed">Fixed Fee</option>
+            <option value="mou">MOU</option>
+            <option value="verbal">Verbal Agreement</option>
+          </select>
+        </div>
+        <div class="fg"><label>Commission / Fee Rate</label><input type="text" id="cm-rate" placeholder="e.g. 10% or ETB 500/order"></div>
+        <div class="fg"><label>Location / Address</label><input type="text" id="cm-loc" placeholder="Office location"></div>
+        <div class="fg full"><label>Services They Offer</label><textarea id="cm-svcs" placeholder="e.g. Attestation, Apostille, Authentication..."></textarea></div>
+        <div class="fg full"><label>Notes</label><textarea id="cm-notes" placeholder="Any important notes about the agreement..."></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeM('companyModal')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveCompany()">💾 Save Company</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WORKFLOW DETAIL MODAL ═══ -->
+<div class="moverlay" id="wfModal">
+  <div class="modal wide">
+    <div class="mhdr"><h3 id="wfModalTitle">Order Workflow</h3><button class="mclose" onclick="closeM('wfModal')">✕</button></div>
+    <div class="mbody" id="wfModalBody"></div>
+    <div class="mfoot" id="wfModalFoot">
+      <button class="btn btn-ghost" onclick="closeM('wfModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HOTEL AVAILABILITY REQUEST MODAL ═══ -->
+<div class="moverlay" id="hotelAvailModal">
+  <div class="modal">
+    <div class="mhdr"><h3>🏨 Send Availability Request</h3><button class="mclose" onclick="closeM('hotelAvailModal')">✕</button></div>
+    <div class="mbody" id="hotelAvailBody"></div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeM('hotelAvailModal')">Close</button>
+      <button class="btn btn-green" onclick="hotelAvailWA()">📲 Send WhatsApp</button>
+      <button class="btn btn-navy" onclick="hotelAvailPNG()">🖼 Export PNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAXI DRIVER POST MODAL ═══ -->
+<div class="moverlay" id="taxiPostModal">
+  <div class="modal">
+    <div class="mhdr"><h3>🚖 Driver Assignment Post</h3><button class="mclose" onclick="closeM('taxiPostModal')">✕</button></div>
+    <div class="mbody" id="taxiPostBody"></div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeM('taxiPostModal')">Close</button>
+      <button class="btn btn-green" onclick="taxiPostWA()">📲 Post to Driver Group</button>
+      <button class="btn btn-navy" onclick="taxiPostPNG()">🖼 Export PNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DRIVER ASSIGN MODAL ═══ -->
+<div class="moverlay" id="taxiAssignModal">
+  <div class="modal narrow">
+    <div class="mhdr"><h3>👤 Assign Driver</h3><button class="mclose" onclick="closeM('taxiAssignModal')">✕</button></div>
+    <div class="mbody">
+      <div class="fg" style="margin-bottom:12px;"><label>Select Driver</label>
+        <select id="ta-driver"></select>
+      </div>
+      <div class="fg"><label>Driver Notes</label><textarea id="ta-notes" placeholder="Any notes for the driver..."></textarea></div>
+      <input type="hidden" id="ta-orderId">
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeM('taxiAssignModal')">Cancel</button>
+      <button class="btn btn-gold" onclick="taxiAssignDriver()">✅ Assign Driver</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ QUICK REPLY MODAL ═══ -->
+<div class="moverlay" id="qrModal">
+  <div class="modal wide">
+    <div class="mhdr"><h3 id="qrModalTitle">💬 Add Quick Reply Template</h3><button class="mclose" onclick="closeM('qrModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg"><label>Template Title</label><input type="text" id="qr-title" placeholder="e.g. Ticket Availability Reply"></div>
+        <div class="fg"><label>Service Category</label>
+          <select id="qr-cat">
+            <option value="flight">✈️ Flights</option><option value="hotel">🏨 Hotels</option>
+            <option value="taxi">🚖 Taxi</option><option value="tour">🌍 Tours</option>
+            <option value="visa">🛂 Visa</option><option value="hospital">🏥 Hospital</option>
+            <option value="translator">🗣️ Translators</option><option value="document">📜 Documents</option>
+            <option value="general">📋 General</option>
+          </select>
+        </div>
+        <div class="fg full"><label>Message Template <small style="color:var(--muted);font-weight:400;">(use {name}, {ref}, {price}, {date}, {service}, {phone}, {agent} as variables)</small></label>
+          <textarea id="qr-msg" rows="6" placeholder="e.g. Hello {name}, thank you for contacting Afro Trip Express! ✈️&#10;&#10;Regarding your inquiry about {service}:&#10;Ref: {ref}&#10;&#10;📞 +251 935 553 000"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('qrModal')">Cancel</button><button class="btn btn-gold" onclick="saveQR()">💾 Save Template</button></div>
+  </div>
+</div>
+
+<!-- ═══ QUICK REPLY USE MODAL ═══ -->
+<div class="moverlay" id="qrUseModal">
+  <div class="modal">
+    <div class="mhdr"><h3 id="qrUseTitleH">Send Reply</h3><button class="mclose" onclick="closeM('qrUseModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg"><label>Customer Name</label><input type="text" id="qru-name" placeholder="Customer name" oninput="qrFillVars()"></div>
+        <div class="fg"><label>Reference #</label><input type="text" id="qru-ref" placeholder="ATE-FLT-0001" oninput="qrFillVars()"></div>
+        <div class="fg"><label>Price / Amount</label><input type="text" id="qru-price" placeholder="e.g. ETB 15,000" oninput="qrFillVars()"></div>
+        <div class="fg"><label>Date</label><input type="date" id="qru-date" oninput="qrFillVars()"></div>
+        <div class="fg"><label>Service Detail</label><input type="text" id="qru-service" placeholder="e.g. Dubai Economy Ticket" oninput="qrFillVars()"></div>
+        <div class="fg"><label>Customer WhatsApp</label><input type="text" id="qru-phone" placeholder="+251..."></div>
+        <div class="fg full"><label>Message Preview (editable)</label><textarea id="qru-preview" rows="7"></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost btn-sm" onclick="qrCopyMsg()">📋 Copy</button>
+      <button class="btn btn-green" onclick="qrSendWA()">📲 Open WhatsApp</button>
+      <button class="btn btn-ghost" onclick="closeM('qrUseModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PARTNER AGENT MODAL ═══ -->
+<div class="moverlay" id="partnerModal">
+  <div class="modal">
+    <div class="mhdr"><h3 id="partnerModalTitle">🤝 Add Partner Agency</h3><button class="mclose" onclick="closeM('partnerModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg full"><label>Agency Name</label><input type="text" id="pa-name" placeholder="e.g. Blue Nile Travel Agency"></div>
+        <div class="fg"><label>Contact Person</label><input type="text" id="pa-contact" placeholder="Full name"></div>
+        <div class="fg"><label>Phone / WhatsApp</label><input type="text" id="pa-phone" placeholder="+251..."></div>
+        <div class="fg"><label>Email</label><input type="email" id="pa-email"></div>
+        <div class="fg"><label>City / Country</label><input type="text" id="pa-city" placeholder="Addis Ababa, Ethiopia"></div>
+        <div class="fg"><label>Agreement Type</label>
+          <select id="pa-agree"><option value="commission">Commission-based</option><option value="revenue_share">Revenue Share</option><option value="fixed">Fixed Fee</option><option value="reciprocal">Reciprocal Exchange</option></select>
+        </div>
+        <div class="fg"><label>Commission Rate</label><input type="text" id="pa-rate" placeholder="e.g. 5% or ETB 500/order"></div>
+        <div class="fg full"><label>Services They Offer</label><textarea id="pa-offer" placeholder="Flights, Hotels, Visa..."></textarea></div>
+        <div class="fg full"><label>Services We Offer Them</label><textarea id="pa-provide" placeholder="Tours, Hospital, Translators..."></textarea></div>
+        <div class="fg full"><label>Notes</label><textarea id="pa-notes"></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('partnerModal')">Cancel</button><button class="btn btn-gold" onclick="savePartner()">💾 Save Partner</button></div>
+  </div>
+</div>
+
+<!-- ═══ COLLABORATION REQUEST MODAL ═══ -->
+<div class="moverlay" id="collabModal">
+  <div class="modal">
+    <div class="mhdr"><h3>🔄 New Collaboration Request</h3><button class="mclose" onclick="closeM('collabModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg"><label>Direction</label>
+          <select id="co-dir"><option value="outgoing">We Need From Them</option><option value="incoming">They Need From Us</option></select>
+        </div>
+        <div class="fg"><label>Partner Agency</label><select id="co-partner"></select></div>
+        <div class="fg"><label>Service Type</label>
+          <select id="co-svc"><option value="flight">✈️ Flights</option><option value="hotel">🏨 Hotel</option><option value="taxi">🚖 Taxi</option><option value="tour">🌍 Tour</option><option value="visa">🛂 Visa</option><option value="hospital">🏥 Hospital</option><option value="translator">🗣️ Translator</option><option value="document">📜 Documents</option></select>
+        </div>
+        <div class="fg"><label>Client Name</label><input type="text" id="co-client" placeholder="Client full name"></div>
+        <div class="fg"><label>Amount (ETB)</label><input type="number" id="co-amount" placeholder="0"></div>
+        <div class="fg"><label>Due Date</label><input type="date" id="co-due"></div>
+        <div class="fg full"><label>Request Details</label><textarea id="co-details" rows="4" placeholder="Full details of the collaboration request..."></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeM('collabModal')">Cancel</button>
+      <button class="btn btn-teal" onclick="saveCollab();collabGenWA()">📲 Save & Send WA</button>
+      <button class="btn btn-gold" onclick="saveCollab()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STAFF ID CARD MODAL ═══ -->
+<div class="moverlay" id="idCardModal">
+  <div class="modal wide">
+    <div class="mhdr"><h3 id="idCardTitle">🪪 Generate Staff ID Card</h3><button class="mclose" onclick="closeM('idCardModal')">✕</button></div>
+    <div class="mbody">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="g2">
+            <div class="fg full"><label>Staff Photo</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('idPhotoInput').click()">📷 Upload Photo</button>
+                <span style="font-size:10px;color:var(--muted);">Required — shown on card</span>
+              </div>
+              <input type="file" id="idPhotoInput" accept="image/*" style="display:none;" onchange="idLoadPhoto(this)">
+              <img id="idPhotoPreview" style="display:none;width:80px;height:80px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);margin-top:8px;">
+            </div>
+            <div class="fg"><label>Full Name</label><input type="text" id="id-name" placeholder="Full name"></div>
+            <div class="fg"><label>Job Title</label>
+              <select id="id-title" onchange="idUpdatePreview()">
+                <option value="Chief Executive Officer (CEO)">Owner / CEO</option>
+                <option value="General Manager">General Manager</option>
+                <option value="Operations Manager">Operations Manager</option>
+                <option value="Sales & Ticketing Agent">Sales & Ticketing Agent</option>
+                <option value="Visa Officer">Visa Officer</option>
+                <option value="Tour Coordinator">Tour Coordinator</option>
+                <option value="Hotel & Hospitality Officer">Hotel & Hospitality Officer</option>
+                <option value="Taxi & Transportation Officer">Taxi & Transportation Officer</option>
+                <option value="Hospital Referral Officer">Hospital Referral Officer</option>
+                <option value="Document Processing Officer">Document Processing Officer</option>
+                <option value="Translator Coordinator">Translator Coordinator</option>
+                <option value="Customer Service Agent">Customer Service Agent</option>
+                <option value="Finance & Accounts Officer">Finance & Accounts Officer</option>
+                <option value="Marketing & Social Media Officer">Marketing & Social Media Officer</option>
+                <option value="IT & Systems Officer">IT & Systems Officer</option>
+                <option value="Field Agent">Field Agent</option>
+              </select>
+            </div>
+            <div class="fg"><label>Employee ID</label><input type="text" id="id-empid" placeholder="Auto-generated"></div>
+            <div class="fg"><label>Department</label><input type="text" id="id-dept" placeholder="e.g. Operations"></div>
+            <div class="fg"><label>Phone</label><input type="text" id="id-phone" placeholder="+251..."></div>
+            <div class="fg"><label>Email</label><input type="email" id="id-email"></div>
+            <div class="fg"><label>Date of Issue</label><input type="date" id="id-issue"></div>
+            <div class="fg"><label>Expiry Date (optional)</label><input type="date" id="id-expiry"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+            <button class="btn btn-navy" onclick="idUpdatePreview()">👁 Preview</button>
+            <button class="btn btn-gold" onclick="idExportPNG()">🖼 Download PNG</button>
+            <button class="btn btn-teal" onclick="idExportPDF()">🖨 Print PDF</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Card Preview</div>
+          <div id="idCardPreview"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('idCardModal')">Close</button></div>
+  </div>
+</div>
+
+<!-- ═══ ADE SHIPMENT ORDER MODAL ═══ -->
+<div class="moverlay" id="adeOrderModal">
+  <div class="modal wide">
+    <div class="mhdr"><h3 id="adeOrderTitle">📦 New Shipment Order</h3><button class="mclose" onclick="closeM('adeOrderModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg"><label>Sender Name</label><input type="text" id="ade-sender" placeholder="Full name"></div>
+        <div class="fg"><label>Sender Phone</label><input type="text" id="ade-sphone" placeholder="+251..."></div>
+        <div class="fg"><label>Recipient Name</label><input type="text" id="ade-recipient" placeholder="Full name"></div>
+        <div class="fg"><label>Recipient Phone</label><input type="text" id="ade-rphone" placeholder="+251..."></div>
+        <div class="fg"><label>Pickup Address / Location</label><input type="text" id="ade-pickup" placeholder="Sub-city, area, landmark or GPS pin"></div>
+        <div class="fg"><label>Delivery Address</label><input type="text" id="ade-delivery" placeholder="Sub-city, area or city"></div>
+        <div class="fg"><label>Delivery Zone</label>
+          <select id="ade-zone" onchange="adeCalcPrice()">
+            <option value="intracity">🏙️ Intracity — Addis Ababa</option>
+            <option value="adama">🚌 Adama / Nazret</option>
+            <option value="hawassa">🌿 Hawassa</option>
+            <option value="bahirdar">🌊 Bahir Dar</option>
+            <option value="diredawa">🏔️ Dire Dawa</option>
+            <option value="jimma">☕ Jimma</option>
+            <option value="mekelle">⛰️ Mekelle</option>
+            <option value="gondar">🏰 Gondar</option>
+            <option value="dessie">🌾 Dessie</option>
+            <option value="other">📍 Other</option>
+          </select>
+        </div>
+        <div class="fg"><label>Delivery Speed</label>
+          <select id="ade-speed" onchange="adeCalcPrice()">
+            <option value="standard">Standard (2–4 hrs / 2–3 days)</option>
+            <option value="express">⚡ Express Same-Day / Next-Day</option>
+            <option value="legal">⚖️ Government & Legal Priority</option>
+          </select>
+        </div>
+        <div class="fg"><label>Document Type</label>
+          <select id="ade-doctype">
+            <option value="passport">🛂 Passport</option>
+            <option value="legal">⚖️ Legal Document</option>
+            <option value="land">🏘️ Land Document</option>
+            <option value="embassy">🏛️ Embassy Document</option>
+            <option value="medical">🏥 Medical Records</option>
+            <option value="commercial">🏢 Commercial Document</option>
+            <option value="general">📄 General Document</option>
+          </select>
+        </div>
+        <div class="fg"><label>Insurance</label>
+          <select id="ade-insure">
+            <option value="none">No Insurance</option>
+            <option value="basic">Basic (up to ETB 5,000)</option>
+            <option value="standard">Standard (up to ETB 20,000)</option>
+            <option value="premium">Premium (up to ETB 100,000)</option>
+          </select>
+        </div>
+        <div class="fg"><label>Payment Method</label>
+          <select id="ade-pay">
+            <option value="cash">💵 Cash on Pickup</option>
+            <option value="telebirr">📱 Telebirr</option>
+            <option value="cbe">🏦 CBE Birr</option>
+            <option value="account">🏛️ Bank Account</option>
+          </select>
+        </div>
+        <div class="fg"><label>Estimated Fee (Auto)</label>
+          <input type="text" id="ade-fee" readonly style="background:var(--navy-xs);font-weight:700;font-family:'DM Mono',monospace;color:var(--navy);" placeholder="Select zone & speed">
+        </div>
+        <div class="fg full"><label>OTP / Security Code (4 digits — given to recipient)</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="ade-otp" placeholder="Auto-generated" readonly style="font-family:'DM Mono',monospace;font-size:20px;font-weight:800;letter-spacing:.2em;color:var(--navy);max-width:140px;">
+            <button class="btn btn-ghost btn-sm" onclick="adeGenOTP()">🔄 Generate OTP</button>
+          </div>
+        </div>
+        <div class="fg full"><label>Special Instructions</label><textarea id="ade-notes" placeholder="Fragile, handle with care, call before delivery..."></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeM('adeOrderModal')">Cancel</button>
+      <button class="btn btn-teal" onclick="saveADEOrder();adeGenWaybill()">📋 Save & Print Waybill</button>
+      <button class="btn btn-gold" onclick="saveADEOrder()">💾 Save Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ADE COURIER MODAL ═══ -->
+<div class="moverlay" id="adeCourierModal">
+  <div class="modal narrow">
+    <div class="mhdr"><h3>🏍 Register Courier</h3><button class="mclose" onclick="closeM('adeCourierModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg full"><label>Courier Photo</label>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('adeCourierPhoto').click()">📷 Upload Photo</button>
+          <input type="file" id="adeCourierPhoto" accept="image/*" style="display:none;" onchange="adeLoadCourierPhoto(this)">
+          <img id="adeCourierPhotoPreview" style="display:none;width:60px;height:60px;object-fit:cover;border-radius:50%;margin-top:8px;border:2px solid var(--gold);">
+        </div>
+        <div class="fg"><label>Full Name</label><input type="text" id="ac-name" placeholder="Courier full name"></div>
+        <div class="fg"><label>Phone</label><input type="text" id="ac-phone" placeholder="+251..."></div>
+        <div class="fg"><label>Zone / Sub-city</label><input type="text" id="ac-zone" placeholder="e.g. Bole, Kirkos"></div>
+        <div class="fg"><label>Vehicle Type</label>
+          <select id="ac-vehicle"><option value="motorcycle">🏍 Motorcycle</option><option value="bicycle">🚲 Bicycle</option><option value="car">🚗 Car</option></select>
+        </div>
+        <div class="fg"><label>Plate / ID</label><input type="text" id="ac-plate" placeholder="Plate number or ID"></div>
+        <div class="fg"><label>Status</label>
+          <select id="ac-status"><option value="available">✅ Available</option><option value="busy">🔴 Busy</option><option value="offline">⭕ Offline</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('adeCourierModal')">Cancel</button><button class="btn btn-gold" onclick="saveADECourier()">💾 Save Courier</button></div>
+  </div>
+</div>
+
+<!-- ═══ AGREEMENT MODAL ═══ -->
+<div class="moverlay" id="agreementModal">
+  <div class="modal wide">
+    <div class="mhdr"><h3 id="agrModalTitle">📝 New Agreement</h3><button class="mclose" onclick="closeM('agreementModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg"><label>Agreement Type</label>
+          <select id="agr-type">
+            <option value="customer">👤 Customer Service Agreement</option>
+            <option value="partner">🤝 Partnership Contract</option>
+            <option value="hospital">🏥 Medical Support Agreement</option>
+            <option value="translator">🗣️ Translation Agreement</option>
+            <option value="travel">✈️ Travel Service Agreement</option>
+            <option value="logistics">📦 Logistics Agreement</option>
+          </select>
+        </div>
+        <div class="fg"><label>Party Name (Company or Person)</label><input type="text" id="agr-party" placeholder="Full name or company name"></div>
+        <div class="fg"><label>Contact Person</label><input type="text" id="agr-contact" placeholder="Name"></div>
+        <div class="fg"><label>Phone</label><input type="text" id="agr-phone" placeholder="+251..."></div>
+        <div class="fg"><label>Date of Agreement</label><input type="date" id="agr-date"></div>
+        <div class="fg"><label>Expiry Date (optional)</label><input type="date" id="agr-expiry"></div>
+        <div class="fg"><label>Service Scope</label><input type="text" id="agr-scope" placeholder="e.g. Hotel booking, visa processing..."></div>
+        <div class="fg"><label>Commission / Terms</label><input type="text" id="agr-terms" placeholder="e.g. 10%, ETB 500/order"></div>
+        <div class="fg full"><label>Agreement Body / Full Terms</label>
+          <textarea id="agr-body" rows="6" placeholder="Enter the full agreement terms and conditions here...&#10;&#10;e.g. This agreement is between Afro Trip Express and [Party Name]..."></textarea>
+        </div>
+        <div class="fg"><label>Signed by (ATE side)</label><input type="text" id="agr-signer" placeholder="Agent name"></div>
+        <div class="fg"><label>Status</label>
+          <select id="agr-status"><option value="draft">📝 Draft</option><option value="active">✅ Active</option><option value="expired">⏰ Expired</option><option value="cancelled">❌ Cancelled</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeM('agreementModal')">Cancel</button>
+      <button class="btn btn-teal" onclick="saveAgreement();setTimeout(()=>agreementPDF(DB.get('agreements',[]).slice(-1)[0]?.id),500)">💾 Save & Download PDF</button>
+      <button class="btn btn-gold" onclick="saveAgreement()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COLLECTOR MODAL ═══ -->
+<div class="moverlay" id="collectorModal">
+  <div class="modal">
+    <div class="mhdr"><h3 id="collectorModalTitle">🧑‍💼 Register Service Collector</h3><button class="mclose" onclick="closeM('collectorModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg full"><label>Photo</label>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('collectorPhotoInput').click()">📷 Upload Photo</button>
+          <input type="file" id="collectorPhotoInput" accept="image/*" style="display:none;" onchange="loadCollectorPhoto(this)">
+          <img id="collectorPhotoPreview" style="display:none;width:60px;height:60px;object-fit:cover;border-radius:50%;margin-top:8px;border:2px solid var(--gold);">
+        </div>
+        <div class="fg"><label>Full Name</label><input type="text" id="cl-name"></div>
+        <div class="fg"><label>Phone</label><input type="text" id="cl-phone"></div>
+        <div class="fg"><label>Email</label><input type="email" id="cl-email"></div>
+        <div class="fg"><label>Department / Area</label><input type="text" id="cl-dept" placeholder="e.g. Bole Airport, Kirkos area"></div>
+        <div class="fg"><label>Assigned Services</label>
+          <select id="cl-svcs" multiple style="height:90px;">
+            <option value="visa">🛂 Visa</option><option value="hotel">🏨 Hotel</option>
+            <option value="medical">🏥 Medical</option><option value="airport">✈️ Airport</option>
+            <option value="translator">🗣️ Translator</option><option value="document">📜 Documents</option>
+            <option value="tour">🌍 Tours</option><option value="logistics">📦 Logistics</option>
+          </select>
+        </div>
+        <div class="fg"><label>Status</label>
+          <select id="cl-status"><option value="active">✅ Active</option><option value="inactive">⭕ Inactive</option></select>
+        </div>
+        <div class="fg full"><label>Notes</label><textarea id="cl-notes"></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('collectorModal')">Cancel</button><button class="btn btn-gold" onclick="saveCollector()">💾 Save</button></div>
+  </div>
+</div>
+
+<!-- ═══ DAILY TRACKING MODAL ═══ -->
+<div class="moverlay" id="dtModal">
+  <div class="modal">
+    <div class="mhdr"><h3>📅 Add Tracking Event</h3><button class="mclose" onclick="closeM('dtModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg"><label>Client Name</label><input type="text" id="dt-client" placeholder="Full name"></div>
+        <div class="fg"><label>Phone</label><input type="text" id="dt-phone" placeholder="+251..."></div>
+        <div class="fg"><label>Event Type</label>
+          <select id="dt-type">
+            <option value="flight">✈️ Flight / Airport</option>
+            <option value="embassy">🏛️ Embassy Appointment</option>
+            <option value="visa">🛂 Visa Deadline</option>
+            <option value="hospital">🏥 Medical Appointment</option>
+            <option value="hotel">🏨 Hotel Check-in/out</option>
+            <option value="other">📋 Other</option>
+          </select>
+        </div>
+        <div class="fg"><label>Event Date</label><input type="date" id="dt-date"></div>
+        <div class="fg"><label>Event Time</label><input type="time" id="dt-time"></div>
+        <div class="fg"><label>Location / Venue</label><input type="text" id="dt-location" placeholder="Airport, embassy address..."></div>
+        <div class="fg"><label>Ref # (if any)</label><input type="text" id="dt-ref" placeholder="ATE-FLT-0001"></div>
+        <div class="fg"><label>Assigned Agent</label><input type="text" id="dt-agent" placeholder="Agent handling this"></div>
+        <div class="fg full"><label>Notes / Reminders</label><textarea id="dt-notes" placeholder="Special instructions, what to prepare..."></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('dtModal')">Cancel</button><button class="btn btn-gold" onclick="saveDT()">💾 Add to Tracker</button></div>
+  </div>
+</div>
+
+<!-- ═══ STAFF REPORT MODAL ═══ -->
+<div class="moverlay" id="staffReportModal">
+  <div class="modal">
+    <div class="mhdr"><h3>📋 Log Staff Activity</h3><button class="mclose" onclick="closeM('staffReportModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg"><label>Agent Name</label><input type="text" id="sr-agent" placeholder="Your name"></div>
+        <div class="fg"><label>Date</label><input type="date" id="sr-date"></div>
+        <div class="fg"><label>Customers Contacted</label><input type="number" id="sr-contacted" placeholder="0"></div>
+        <div class="fg"><label>Successful Outcomes</label><input type="number" id="sr-success" placeholder="0"></div>
+        <div class="fg"><label>Services Processed</label><input type="text" id="sr-services" placeholder="Flights, Visa, Hotels..."></div>
+        <div class="fg"><label>Total Revenue (ETB)</label><input type="number" id="sr-revenue" placeholder="0"></div>
+        <div class="fg full"><label>Customer Feedback / Notes</label><textarea id="sr-notes" placeholder="Customer reactions, issues, highlights..."></textarea></div>
+        <div class="fg full"><label>Improvement Suggestions</label><textarea id="sr-improve" placeholder="Any improvements needed?"></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('staffReportModal')">Cancel</button><button class="btn btn-gold" onclick="saveStaffReport()">💾 Submit Report</button></div>
+  </div>
+</div>
+
+<!-- ═══ COMMISSION MODAL ═══ -->
+<div class="moverlay" id="commModal">
+  <div class="modal wide">
+    <div class="mhdr"><h3 id="commModalTitle">💰 Add Commission Record</h3><button class="mclose" onclick="closeM('commModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg full"><label>Broker / Agent / Referrer Name</label><input type="text" id="cm2-broker" placeholder="Full name of person who referred the client"></div>
+        <div class="fg"><label>Phone / WhatsApp</label><input type="text" id="cm2-phone" placeholder="+251..."></div>
+        <div class="fg"><label>Client Name</label><input type="text" id="cm2-client" placeholder="Client they referred"></div>
+        <div class="fg"><label>Service Type</label>
+          <select id="cm2-svc">
+            <option value="visa">🛂 Visa</option><option value="flight">✈️ Flight</option>
+            <option value="hotel">🏨 Hotel</option><option value="taxi">🚖 Taxi</option>
+            <option value="tour">🌍 Tour</option><option value="hospital">🏥 Hospital</option>
+            <option value="translator">🗣️ Translator</option><option value="document">📜 Document</option>
+            <option value="other">📋 Other</option>
+          </select>
+        </div>
+        <div class="fg"><label>Total Amount Client Paid (ETB)</label><input type="number" id="cm2-total" placeholder="e.g. 100000" oninput="calcComm()"></div>
+        <div class="fg"><label>Commission Rate (%)</label><input type="number" id="cm2-rate" placeholder="e.g. 1" step="0.1" oninput="calcComm()"></div>
+        <div class="fg"><label>Commission Amount (ETB) — Auto</label>
+          <input type="number" id="cm2-amount" placeholder="Auto-calculated" style="font-weight:800;color:var(--navy);">
+        </div>
+        <div class="fg"><label>Date</label><input type="date" id="cm2-date"></div>
+        <div class="fg"><label>Ref # (order)</label><input type="text" id="cm2-ref" placeholder="ATE-VIS-0001"></div>
+        <div class="fg"><label>Status</label>
+          <select id="cm2-status">
+            <option value="pending">⏳ Pending</option>
+            <option value="paid">✅ Paid</option>
+            <option value="cancelled">❌ Cancelled</option>
+          </select>
+        </div>
+        <div class="fg full"><label>Notes</label><textarea id="cm2-notes" placeholder="Any additional notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeM('commModal')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveComm()">💾 Save Commission</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FLIGHT FARE MODAL ═══ -->
+<div class="moverlay" id="flightFareModal">
+  <div class="modal">
+    <div class="mhdr"><h3 id="fareModalTitle">✈️ Register Flight Fare</h3><button class="mclose" onclick="closeM('flightFareModal')">✕</button></div>
+    <div class="mbody">
+      <div class="g2">
+        <div class="fg full"><label>Route</label><input type="text" id="ff-route" placeholder="e.g. ADD → DXB (Addis to Dubai)"></div>
+        <div class="fg"><label>Airline</label><input type="text" id="ff-airline" placeholder="Ethiopian, Emirates..."></div>
+        <div class="fg"><label>Class</label>
+          <select id="ff-class"><option value="Economy">Economy</option><option value="Business">Business</option><option value="First">First Class</option></select>
+        </div>
+        <div class="fg"><label>Net Fare (ETB) — What we pay</label><input type="number" id="ff-net" placeholder="50000" oninput="calcFare()"></div>
+        <div class="fg"><label>Issue Fee (ETB) — Ticketing cost</label><input type="number" id="ff-issue" placeholder="1000" oninput="calcFare()"></div>
+        <div class="fg"><label>Agent Commission (ETB)</label><input type="number" id="ff-comm" placeholder="3400" oninput="calcFare()"></div>
+        <div class="fg"><label>Selling Price (ETB) — Auto</label>
+          <input type="number" id="ff-sell" placeholder="Auto" style="font-weight:800;color:var(--navy);background:var(--navy-xs);" readonly>
+        </div>
+        <div class="fg"><label>Selling Price (USD) — Auto</label>
+          <input type="number" id="ff-sell-usd" placeholder="Auto" style="font-weight:800;color:var(--green);background:var(--green-l);" readonly>
+        </div>
+        <div class="fg"><label>Validity / Date</label><input type="date" id="ff-date"></div>
+        <div class="fg full"><label>Notes</label><input type="text" id="ff-notes" placeholder="Any conditions, baggage allowance..."></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeM('flightFareModal')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveFare()">💾 Save Fare</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════════════
+     JAVASCRIPT
+═════════════════════ -->
+
+<!-- Main application logic -->
+<script src="js/app.js"></script>
+
+</body>
+</html>
